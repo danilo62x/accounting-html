@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const FIELD =
+      'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body placeholder:text-muted';
+
+    const OFFICE_FIELDS = ['legalName', 'cnpj', 'crc', 'phone', 'email', 'site', 'address', 'city'];
+
+    let tab = 0;
+    const user = Auth.getUser();
+    let profile = { name: (user && user.name) || '', email: (user && user.email) || '', role: (user && user.role) || '' };
+    let officeForm = Object.assign({}, AC.get().office);
+
+    window.onTabChange = function (index) {
+      tab = index;
+    };
+
+    // O interruptor de tema desta tela precisa acompanhar a troca.
+    window.onThemeChange = function () { window.renderPage(); };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('settings.title'));
+
+      const st = AC.get();
+      const ui = UIState.get();
+
+      // ---- Perfil ----
+      const profileTab =
+        '<form data-profile class="surface-card max-w-2xl rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<div class="flex items-center gap-4">' + UI.avatar(null, profile.name, 'xl') +
+        '<div class="min-w-0"><p class="truncate text-base font-semibold text-heading">' + esc(profile.name || t('common.guest')) + '</p>' +
+        '<p class="truncate text-sm text-muted">' + esc(profile.role) + '</p></div></div>' +
+        '<div class="mt-6 grid gap-5 sm:grid-cols-2">' +
+        '<div><label for="p-name" class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.name') + '</label>' +
+        '<input id="p-name" name="name" value="' + esc(profile.name) + '" class="' + FIELD + '"/></div>' +
+        '<div><label for="p-email" class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.email') + '</label>' +
+        '<input id="p-email" name="email" type="email" value="' + esc(profile.email) + '" class="' + FIELD + '"/></div>' +
+        '<div class="sm:col-span-2"><label for="p-role" class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.role') + '</label>' +
+        '<input id="p-role" name="role" value="' + esc(profile.role) + '" class="' + FIELD + '"/></div>' +
+        '</div>' +
+        '<button type="submit" class="focus-ring mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('check', { size: 16 }) + t('common.save') + '</button></form>';
+
+      // ---- Escritório ----
+      const officeInputs = OFFICE_FIELDS.map(function (key) {
+        return '<div class="' + (key === 'address' ? 'sm:col-span-2' : '') + '">' +
+          '<label for="o-' + key + '" class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.office.' + key) + '</label>' +
+          '<input id="o-' + key + '" name="' + key + '" value="' + esc(officeForm[key] || '') + '" class="' + FIELD + '"/></div>';
+      }).join('');
+
+      const officeTab =
+        '<form data-office class="surface-card max-w-3xl rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<div class="grid gap-5 sm:grid-cols-2">' + officeInputs + '</div>' +
+        '<button type="submit" class="focus-ring mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('check', { size: 16 }) + t('common.save') + '</button></form>';
+
+      // ---- Equipe ----
+      const teamTab =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        '<header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('settings.team.title') + '</h3>' +
+        '<span class="text-xs text-muted">' + t('settings.team.count', { count: st.members.length }) + '</span></header>' +
+        '<ul class="divide-y divide-themed">' +
+        st.members.map(function (member) {
+          return '<li class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">' +
+            UI.avatar(member.avatar, member.name, 'md') +
+            '<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + esc(member.name) + '</p>' +
+            '<p class="truncate text-xs break-all text-muted">' + esc(member.email) + '</p></div>' +
+            '<div class="flex shrink-0 items-center gap-2">' +
+            UI.badge(t('memberRoles.' + member.role), member.role === 'socio' ? 'brand' : member.role === 'contador' ? 'success' : 'gray') +
+            '<button type="button" data-remove-member="' + member.id + '" aria-label="' + esc(t('common.delete')) + '" ' +
+            'class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted transition hover:text-error-500">' +
+            icon('trash', { size: 15 }) + '</button></div></li>';
+        }).join('') +
+        '</ul></div>';
+
+      // ---- Preferências ----
+      const langButtons = I18n.LANGUAGES.map(function (l) {
+        const active = UI.lang() === l.code;
+        return '<button type="button" data-action="set-lang" data-lang="' + l.code + '" aria-pressed="' + active + '" ' +
+          'class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition ' +
+          (active
+            ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400'
+            : 'border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+          '<span aria-hidden="true">' + l.flag + '</span>' + l.label + '</button>';
+      }).join('');
+
+      const preferencesTab =
+        '<div class="max-w-2xl space-y-6">' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('settings.appearance') + '</h3>' +
+        '<div class="mt-4 flex items-center justify-between gap-4">' +
+        '<div class="min-w-0"><p class="text-sm font-medium text-heading">' + t('settings.darkMode') + '</p>' +
+        '<p class="mt-0.5 text-xs text-muted">' + t('settings.darkModeHint') + '</p></div>' +
+        UI.switchToggle(ui.darkMode, 'data-action="toggle-dark"') +
+        '</div></section>' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('settings.language') + '</h3>' +
+        '<div class="mt-4 flex flex-wrap gap-2">' + langButtons + '</div></section>' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('settings.data') + '</h3>' +
+        '<p class="mt-1.5 text-sm text-muted">' +
+        t('settings.dataHint', {
+          first: UI.fmtCompetence(Data.COMPETENCES[0]),
+          last: UI.fmtCompetence(Data.COMPETENCES[Data.COMPETENCES.length - 1]),
+        }) +
+        '</p>' +
+        '<div class="mt-4 flex flex-wrap gap-3">' +
+        '<button type="button" data-reset class="focus-ring inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        icon('refresh-cw', { size: 16 }) + t('settings.reset') + '</button>' +
+        '<button type="button" data-action="open-cookie-banner" class="focus-ring inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        icon('cookie', { size: 16 }) + (ui.cookiesAccepted ? t('settings.cookiesReview') : t('settings.cookiesOpen')) + '</button>' +
+        '</div></section></div>';
+
+      const el = document.getElementById('page');
+      el.innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        UI.tabs(
+          [
+            { label: t('settings.tabs.profile'), icon: 'user', content: profileTab },
+            { label: t('settings.tabs.office'), icon: 'building', content: officeTab },
+            { label: t('settings.tabs.team'), icon: 'users', content: teamTab },
+            { label: t('settings.tabs.preferences'), icon: 'sliders', content: preferencesTab },
+          ],
+          tab
+        );
+
+      const profileForm = el.querySelector('[data-profile]');
+      profileForm.addEventListener('input', function (e) {
+        if (e.target.name) profile[e.target.name] = e.target.value;
+      });
+      profileForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        Auth.updateProfile(profile);
+        UI.notify(t('settings.savedToast'), 'success');
+        Layout.updateTopbar();
+      });
+
+      const officeEl = el.querySelector('[data-office]');
+      officeEl.addEventListener('input', function (e) {
+        if (e.target.name) officeForm[e.target.name] = e.target.value;
+      });
+      officeEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        AC.updateOffice(officeForm);
+        UI.notify(t('settings.savedToast'), 'success');
+      });
+
+      el.querySelectorAll('[data-remove-member]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          AC.removeMember(Number(btn.getAttribute('data-remove-member')));
+          UI.notify(t('settings.team.removedToast'), 'success');
+        });
+      });
+
+      const reset = el.querySelector('[data-reset]');
+      reset.addEventListener('click', function () {
+        AC.reset();
+        officeForm = Object.assign({}, AC.get().office);
+        UI.notify(t('settings.resetToast'), 'success');
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

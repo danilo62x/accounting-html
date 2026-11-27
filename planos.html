@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Planos — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const COMPARE_ROWS = [
+      { key: 'revenueCap', kind: 'currency' },
+      { key: 'employees', kind: 'number' },
+      { key: 'documents', kind: 'number' },
+    ];
+    const FEATURE_KEYS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+
+    let revenue = 80000;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('plans.title'));
+
+      // O plano sugerido é o primeiro cujo teto cobre o faturamento informado.
+      const suggested = Data.PLANS.filter(function (p) { return revenue <= p.revenueCap; })[0] || Data.PLANS[Data.PLANS.length - 1];
+
+      const header =
+        '<header class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('plans.eyebrow') + '</p>' +
+        '<h1 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('plans.title') + '</h1>' +
+        '<p class="mt-3 text-muted">' + t('plans.subtitle') + '</p></header>';
+
+      // ---- Simulador de faixa de faturamento ----
+      const simulator =
+        '<div class="surface-card mt-10 rounded-2xl border p-6 shadow-theme-sm md:p-8">' +
+        '<div class="flex flex-col gap-6 lg:flex-row lg:items-end">' +
+        '<div class="min-w-0 flex-1">' +
+        '<label for="revenue" class="block text-sm font-medium text-heading">' + t('plans.revenueLabel') + '</label>' +
+        '<p class="mt-1 text-title-sm font-bold text-brand-600 dark:text-brand-400">' + esc(UI.fmt(revenue)) + '</p>' +
+        '<input id="revenue" data-revenue type="range" min="3000" max="5000000" step="1000" value="' + revenue + '" class="mt-4 w-full"/>' +
+        '<div class="mt-1 flex justify-between text-xs text-muted">' +
+        '<span>' + esc(UI.fmt(3000)) + '</span><span>' + esc(UI.fmt(5000000)) + '</span></div></div>' +
+        '<div class="min-w-0 shrink-0 rounded-xl border border-brand-200 bg-brand-50 p-5 lg:w-72 dark:border-brand-500/30 dark:bg-brand-500/10">' +
+        '<p class="text-xs text-muted">' + t('plans.suggested') + '</p>' +
+        '<p class="mt-1 text-lg font-bold text-heading">' + t('regimes.' + suggested.regime + '.name') + '</p>' +
+        '<p class="mt-1 text-sm text-muted">' + esc(UI.fmt(suggested.price)) + ' · ' + t('plans.perMonth') + '</p>' +
+        '<a href="contato.html" class="mt-4 flex h-10 items-center justify-center rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        t('plans.hire') + '</a></div></div></div>';
+
+      // ---- Cartões por regime ----
+      const cards = Data.PLANS.map(function (plan) {
+        const isSuggested = plan.slug === suggested.slug;
+        const features = plan.features.map(function (key) {
+          return '<li class="flex items-start gap-2 text-sm text-body">' +
+            icon('check', { size: 15, className: 'mt-0.5 shrink-0 text-success-500' }) +
+            '<span class="min-w-0">' + t('plans.features.' + plan.slug + '.' + key) + '</span></li>';
+        }).join('');
+
+        return '<div class="surface-card flex min-w-0 flex-col rounded-2xl border p-6 shadow-theme-sm ' +
+          (isSuggested ? 'border-brand-500 ring-1 ring-brand-500' : '') + '">' +
+          '<div class="flex items-start justify-between gap-2">' +
+          '<h2 class="text-base font-semibold text-heading">' + t('regimes.' + plan.regime + '.name') + '</h2>' +
+          (isSuggested ? UI.badge(t('plans.forYou'), 'brand') : '') + '</div>' +
+          '<p class="mt-1.5 min-w-0 text-xs text-muted">' + t('regimes.' + plan.regime + '.desc') + '</p>' +
+          '<p class="mt-5 text-title-sm font-bold break-words text-heading">' + esc(UI.fmt(plan.price)) + '</p>' +
+          '<p class="text-xs text-muted">' + t('plans.perMonth') + '</p>' +
+          '<ul class="mt-5 flex-1 space-y-2">' + features + '</ul>' +
+          '<a href="contato.html" class="mt-6 flex h-11 items-center justify-center rounded-lg text-sm font-medium transition ' +
+          (isSuggested ? 'bg-brand-500 text-white hover:bg-brand-600' : 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') +
+          '">' + t('plans.hire') + '</a></div>';
+      }).join('');
+
+      // ---- Comparativo ----
+      const heads = Data.PLANS.map(function (plan) {
+        return '<th class="px-5 py-3 font-medium text-heading">' + t('regimes.' + plan.regime + '.short') + '</th>';
+      }).join('');
+
+      const valueRows = COMPARE_ROWS.map(function (row) {
+        const cells = Data.PLANS.map(function (plan) {
+          const value = plan[row.key];
+          return '<td class="px-5 py-3 whitespace-nowrap text-body">' +
+            esc(row.kind === 'currency' ? UI.fmt(value) : UI.fmtNumber(value)) + '</td>';
+        }).join('');
+        return '<tr class="border-b border-themed"><td class="px-5 py-3 text-muted">' + t('plans.rows.' + row.key) + '</td>' + cells + '</tr>';
+      }).join('');
+
+      const featureRows = FEATURE_KEYS.map(function (key) {
+        const cells = Data.PLANS.map(function (plan) {
+          return '<td class="px-5 py-3">' +
+            (plan.features.indexOf(key) >= 0
+              ? icon('check-circle', { size: 18, className: 'text-success-500' })
+              : icon('x-circle', { size: 18, className: 'text-gray-300 dark:text-gray-600' })) + '</td>';
+        }).join('');
+        return '<tr class="border-b border-themed last:border-0"><td class="px-5 py-3 text-muted">' + t('plans.compareFeatures.' + key) + '</td>' + cells + '</tr>';
+      }).join('');
+
+      const compare =
+        '<section class="surface-card mt-12 overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        '<header class="border-b border-themed px-6 py-4"><h2 class="text-base font-semibold text-heading">' + t('plans.compareTitle') + '</h2></header>' +
+        '<div class="overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">' +
+        '<thead><tr class="border-b border-themed"><th class="px-5 py-3 font-medium text-muted">' + t('plans.item') + '</th>' + heads + '</tr></thead>' +
+        '<tbody>' + valueRows + featureRows + '</tbody></table></div></section>';
+
+      const page = document.getElementById('page');
+      page.innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">' +
+        header + simulator +
+        '<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">' + cards + '</div>' +
+        compare + '</div>';
+
+      const slider = page.querySelector('[data-revenue]');
+      slider.addEventListener('input', function (e) {
+        revenue = Number(e.target.value);
+        window.renderPage();
+        const next = document.querySelector('[data-revenue]');
+        if (next) next.focus();
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

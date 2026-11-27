@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Balanço — Escritório contábil</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const SIZES = [
+      { key: 'mei', icon: 'user', regime: 'mei' },
+      { key: 'pequena', icon: 'store', regime: 'simples' },
+      { key: 'media', icon: 'building', regime: 'presumido' },
+      { key: 'grande', icon: 'layers', regime: 'real' },
+    ];
+
+    const SWITCH_ICONS = {
+      proposta: 'file-text',
+      procuracao: 'shield-check',
+      transicao: 'refresh-cw',
+      operacao: 'check-circle',
+    };
+
+    let openFaq = Data.FAQ_SLUGS[0];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle();
+
+      const st = AC.get();
+      const competence = Filters.get().competence;
+      const active = Query.activeClients(st.clients);
+      const byRegime = Query.countByRegime(active);
+      const rate = Query.deliveryRate(Query.byCompetence(st.obligations, competence));
+      const recurring = Query.recurringRevenue(st.clients);
+
+      // ---- Hero: o overlay decorativo é `absolute inset-0` e o conteúdo é
+      // `relative`. Nada de `-z-10` aqui: com z negativo o bloco cai atrás do
+      // fundo do layout e o hero fica em branco. ----
+      const hero =
+        '<section class="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-500 to-brand-700">' +
+        '<div class="absolute inset-0 opacity-30">' +
+        '<div class="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-white/20 blur-3xl"></div>' +
+        '<div class="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-brand-900/40 blur-3xl"></div></div>' +
+        '<div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">' +
+        '<div class="grid items-center gap-12 lg:grid-cols-2">' +
+        '<div class="min-w-0">' +
+        '<span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">' +
+        icon('scale', { size: 14 }) + t('home.hero.badge') + '</span>' +
+        '<h1 class="mt-5 text-3xl leading-tight font-bold text-white sm:text-title-md lg:text-title-lg">' + t('home.hero.title') + '</h1>' +
+        '<p class="mt-5 max-w-xl text-base text-white/85 sm:text-lg">' + t('home.hero.subtitle') + '</p>' +
+        '<div class="mt-8 flex flex-wrap gap-3">' +
+        '<a href="planos.html" class="inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">' +
+        icon('calculator', { size: 18 }) + t('home.hero.plans') + '</a>' +
+        '<a href="abrir-empresa.html" class="inline-flex h-12 items-center gap-2 rounded-lg border border-white/40 px-6 text-sm font-semibold text-white transition hover:bg-white/10">' +
+        t('home.hero.open') + icon('arrow-right', { size: 18 }) + '</a></div>' +
+        '<div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-white/85">' +
+        '<span class="inline-flex items-center gap-2">' + icon('check-circle', { size: 16 }) + t('home.hero.noSetup') + '</span>' +
+        '<span class="inline-flex items-center gap-2">' + icon('shield-check', { size: 16 }) + t('home.hero.lgpd') + '</span>' +
+        '</div></div>' +
+        '<div class="relative min-w-0">' +
+        '<img src="' + esc(Data.acImage('hero-escritorio-cidade', 900, 640)) + '" alt="" class="h-64 w-full rounded-3xl object-cover shadow-theme-xl sm:h-80 lg:h-96"/>' +
+        '<div class="surface-card absolute -bottom-6 right-4 left-4 rounded-2xl border p-4 shadow-theme-lg sm:right-auto sm:left-8 sm:w-72">' +
+        '<p class="text-xs text-muted">' + t('home.hero.rateLabel') + '</p>' +
+        '<p class="mt-1 text-title-sm font-bold text-heading">' + esc(UI.fmtPercent(rate, 0)) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + t('home.hero.rateHint', { competence: UI.fmtCompetence(competence) }) + '</p>' +
+        '</div></div></div></div></section>';
+
+      // ---- Números da carteira ----
+      const numbers = [
+        { value: UI.fmtNumber(active.length), label: t('home.numbers.clients') },
+        { value: UI.fmtNumber(st.obligations.length), label: t('home.numbers.obligations') },
+        { value: UI.fmt(recurring), label: t('home.numbers.recurring') },
+        { value: UI.fmtPercent(rate, 0), label: t('home.numbers.rate') },
+      ].map(function (item) {
+        return '<div class="min-w-0 text-center">' +
+          '<p class="text-title-sm font-bold break-words text-brand-500">' + esc(item.value) + '</p>' +
+          '<p class="mt-1 text-sm text-muted">' + item.label + '</p></div>';
+      }).join('');
+
+      const numbersSection =
+        '<section class="surface-card border-y border-themed"><div class="mx-auto max-w-7xl px-4 py-14 pt-16 sm:px-6 lg:px-8">' +
+        '<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">' + numbers + '</div></div></section>';
+
+      // ---- Serviços por porte ----
+      const sizes = SIZES.map(function (size) {
+        const found = byRegime.filter(function (r) { return r.regime === size.regime; })[0];
+        const count = found ? found.count : 0;
+        return '<div class="surface-card flex min-w-0 flex-col rounded-2xl border p-6 shadow-theme-sm">' +
+          '<span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' +
+          icon(size.icon, { size: 22 }) + '</span>' +
+          '<h3 class="mt-5 text-base font-semibold text-heading">' + t('home.sizes.' + size.key + '.title') + '</h3>' +
+          '<p class="mt-2 min-w-0 text-sm text-muted">' + t('home.sizes.' + size.key + '.desc') + '</p>' +
+          '<p class="mt-4 text-xs text-muted">' + t('home.sizes.count', { count: count }) + '</p></div>';
+      }).join('');
+
+      const sizesSection =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<div class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('home.sizes.eyebrow') + '</p>' +
+        '<h2 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('home.sizes.title') + '</h2>' +
+        '<p class="mt-3 text-muted">' + t('home.sizes.subtitle') + '</p></div>' +
+        '<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">' + sizes + '</div></section>';
+
+      // ---- Serviços do escritório ----
+      const services = Data.SERVICES.map(function (service) {
+        return '<div class="min-w-0 rounded-2xl border border-themed p-6">' +
+          '<span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' +
+          icon(service.icon, { size: 20 }) + '</span>' +
+          '<h3 class="mt-4 text-base font-semibold text-heading">' + t('services.' + service.slug + '.title') + '</h3>' +
+          '<p class="mt-2 text-sm text-muted">' + t('services.' + service.slug + '.desc') + '</p>' +
+          '<p class="mt-4 inline-flex items-center gap-1.5 text-xs text-muted">' +
+          icon('clock', { size: 13 }) + t('services.sla', { count: service.sla }) + '</p></div>';
+      }).join('');
+
+      const servicesSection =
+        '<section class="surface-card border-y border-themed"><div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">' +
+        '<div class="max-w-2xl"><p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('home.services.eyebrow') + '</p>' +
+        '<h2 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('home.services.title') + '</h2></div>' +
+        '<a href="servicos.html" class="inline-flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' +
+        t('home.services.all') + icon('arrow-right', { size: 16 }) + '</a></div>' +
+        '<div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">' + services + '</div></div></section>';
+
+      // ---- Planos por regime ----
+      const plans = Data.PLANS.map(function (plan) {
+        return '<div class="surface-card flex min-w-0 flex-col rounded-2xl border p-6 shadow-theme-sm ' +
+          (plan.highlighted ? 'border-brand-500 ring-1 ring-brand-500' : '') + '">' +
+          (plan.highlighted ? '<span class="mb-3 self-start">' + UI.badge(t('plans.popular'), 'brand') + '</span>' : '') +
+          '<h3 class="text-base font-semibold text-heading">' + t('regimes.' + plan.regime + '.name') + '</h3>' +
+          '<p class="mt-1 min-w-0 text-xs text-muted">' + t('regimes.' + plan.regime + '.desc') + '</p>' +
+          '<p class="mt-4 text-title-sm font-bold break-words text-heading">' + esc(UI.fmt(plan.price)) + '</p>' +
+          '<p class="text-xs text-muted">' + t('plans.perMonth') + '</p>' +
+          '<a href="planos.html" class="mt-5 flex h-11 items-center justify-center rounded-lg text-sm font-medium transition ' +
+          (plan.highlighted ? 'bg-brand-500 text-white hover:bg-brand-600' : 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') +
+          '">' + t('plans.compare') + '</a></div>';
+      }).join('');
+
+      const plansSection =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<div class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('home.plans.eyebrow') + '</p>' +
+        '<h2 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('home.plans.title') + '</h2>' +
+        '<p class="mt-3 text-muted">' + t('home.plans.subtitle') + '</p></div>' +
+        '<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">' + plans + '</div></section>';
+
+      // ---- Como é a troca ----
+      const steps = Data.SWITCH_STEPS.map(function (step, i) {
+        return '<li class="min-w-0 rounded-2xl border border-themed p-6">' +
+          '<div class="flex items-center gap-3">' +
+          '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white">' + (i + 1) + '</span>' +
+          icon(SWITCH_ICONS[step], { size: 18, className: 'text-brand-500' }) + '</div>' +
+          '<h3 class="mt-4 text-base font-semibold text-heading">' + t('home.switch.' + step + '.title') + '</h3>' +
+          '<p class="mt-2 text-sm text-muted">' + t('home.switch.' + step + '.desc') + '</p></li>';
+      }).join('');
+
+      const switchSection =
+        '<section class="surface-card border-y border-themed"><div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<div class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('home.switch.eyebrow') + '</p>' +
+        '<h2 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('home.switch.title') + '</h2>' +
+        '<p class="mt-3 text-muted">' + t('home.switch.subtitle') + '</p></div>' +
+        '<ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">' + steps + '</ol>' +
+        '<div class="mt-8 flex flex-wrap gap-3">' +
+        '<a href="abrir-empresa.html" class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('plus-circle', { size: 16 }) + t('home.switch.openCta') + '</a>' +
+        '<a href="contato.html" class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-6 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        t('home.switch.migrateCta') + '</a></div></div></section>';
+
+      // ---- Depoimentos ----
+      const testimonials = Data.TESTIMONIALS.map(function (item) {
+        return '<figure class="surface-card flex min-w-0 flex-col rounded-2xl border p-6 shadow-theme-sm">' +
+          icon('quote', { size: 22, className: 'text-brand-300' }) +
+          '<blockquote class="mt-4 min-w-0 flex-1 text-sm text-body">' + t('home.testimonials.' + item.slug) + '</blockquote>' +
+          '<figcaption class="mt-5 flex items-center gap-3">' + UI.avatar(Data.acImage(item.seed, 96, 96), item.author, 'sm') +
+          '<span class="min-w-0"><span class="block truncate text-sm font-medium text-heading">' + esc(item.author) + '</span>' +
+          '<span class="block truncate text-xs text-muted">' + esc(item.role) + '</span></span></figcaption></figure>';
+      }).join('');
+
+      const testimonialsSection =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<div class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('home.testimonials.eyebrow') + '</p>' +
+        '<h2 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('home.testimonials.title') + '</h2></div>' +
+        '<div class="mt-10 grid gap-5 md:grid-cols-3">' + testimonials + '</div></section>';
+
+      // ---- Perguntas frequentes ----
+      const faq = Data.FAQ_SLUGS.map(function (slug) {
+        const open = openFaq === slug;
+        return '<div>' +
+          '<button type="button" data-faq="' + slug + '" aria-expanded="' + open + '" class="flex w-full items-center justify-between gap-4 py-4 text-left">' +
+          '<span class="min-w-0 text-sm font-medium text-heading">' + t('home.faq.' + slug + '.q') + '</span>' +
+          icon('chevron-down', { size: 18, className: 'shrink-0 text-muted transition ' + (open ? 'rotate-180' : '') }) + '</button>' +
+          (open ? '<p class="pb-5 text-sm text-muted">' + t('home.faq.' + slug + '.a') + '</p>' : '') +
+          '</div>';
+      }).join('');
+
+      const faqSection =
+        '<section class="surface-card border-t border-themed"><div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">' +
+        '<h2 class="text-title-sm font-bold text-heading sm:text-title-md">' + t('home.faq.title') + '</h2>' +
+        '<div class="mt-8 divide-y divide-themed border-y border-themed">' + faq + '</div>' +
+        '<div class="mt-10 rounded-2xl border border-dashed border-themed p-6 text-center">' +
+        '<p class="text-sm font-semibold text-heading">' + t('home.cta.title') + '</p>' +
+        '<p class="mt-1.5 text-sm text-muted">' + t('home.cta.desc') + '</p>' +
+        '<a href="contato.html" class="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('mail', { size: 16 }) + t('home.cta.action') + '</a></div></div></section>';
+
+      const page = document.getElementById('page');
+      page.innerHTML =
+        hero + numbersSection + sizesSection + servicesSection + plansSection + switchSection + testimonialsSection + faqSection;
+
+      page.querySelectorAll('[data-faq]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const slug = btn.getAttribute('data-faq');
+          openFaq = openFaq === slug ? null : slug;
+          window.renderPage();
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

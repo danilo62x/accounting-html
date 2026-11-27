@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Honorários — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('fees.title'));
+
+      const st = AC.get();
+      const f = Filters.get();
+      const competence = f.competence;
+      const monthFees = Query.byCompetence(st.fees, competence);
+
+      const rows = (f.feeStatus === 'todos'
+        ? monthFees
+        : monthFees.filter(function (fee) { return Query.feeStatus(fee) === f.feeStatus; })
+      )
+        .slice()
+        .sort(function (a, b) {
+          const ca = Query.clientById(st.clients, a.clientId);
+          const cb = Query.clientById(st.clients, b.clientId);
+          return (ca ? Query.clientLabel(ca) : '').localeCompare(cb ? Query.clientLabel(cb) : '');
+        });
+
+      const billed = Query.feesBilled(monthFees);
+      const received = Query.feesReceived(monthFees);
+      const outstanding = Query.feesOutstanding(monthFees);
+      // Inadimplência derivada: honorário vencido e sem baixa.
+      const owing = Query.delinquents(st.fees, st.clients);
+
+      const header = UI.pageHeader({
+        title: t('fees.title'),
+        subtitle: t('fees.subtitle', { competence: UI.fmtCompetence(competence) }),
+        action: UI.competencePicker('full'),
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({ title: t('fees.billed'), value: esc(UI.fmt(billed)), icon: 'receipt', accent: 'brand' }) +
+        UI.kpiCard({ title: t('fees.received'), value: esc(UI.fmt(received)), icon: 'banknote', accent: 'success' }) +
+        UI.kpiCard({ title: t('fees.outstanding'), value: esc(UI.fmt(outstanding)), icon: 'clock', accent: 'warning' }) +
+        UI.kpiCard({
+          title: t('fees.delinquentClients'),
+          value: String(owing.length),
+          icon: 'alert-triangle',
+          accent: owing.length > 0 ? 'error' : 'success',
+          hint: t('fees.delinquentHint'),
+        }) +
+        '</div>';
+
+      const filters =
+        '<div class="mt-6">' +
+        UI.filterBar({
+          children: UI.filterSelect({
+            name: 'feeStatus',
+            label: t('common.status'),
+            value: f.feeStatus,
+            options: [
+              { value: 'todos', label: t('common.all') },
+              { value: 'em-dia', label: t('feeStatuses.em-dia') },
+              { value: 'em-aberto', label: t('feeStatuses.em-aberto') },
+              { value: 'inadimplente', label: t('feeStatuses.inadimplente') },
+            ],
+          }),
+        }) +
+        '</div>';
+
+      const trs = rows.map(function (fee) {
+        const client = Query.clientById(st.clients, fee.clientId);
+        const variation = Query.feeVariation(fee);
+        const pay = fee.paidAt
+          ? '<button type="button" data-action="fee-reverse" data-fee="' + fee.id + '" class="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-themed px-2.5 py-1.5 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon('refresh-cw', { size: 14 }) + t('fees.reverse') + '</button>'
+          : '<button type="button" data-action="fee-pay" data-fee="' + fee.id + '" class="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-success-500 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-success-600">' +
+            icon('check', { size: 14 }) + t('fees.pay') + '</button>';
+
+        return '<tr class="border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+          '<td class="px-5 py-3">' +
+          (client
+            ? '<a href="app-cliente.html?id=' + encodeURIComponent(client.slug) + '" class="block max-w-[16rem] truncate font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+              esc(Query.clientLabel(client)) + '</a>'
+            : '—') +
+          '</td>' +
+          '<td class="px-5 py-3 text-right whitespace-nowrap">' +
+          '<span class="font-medium text-heading">' + esc(UI.fmt(fee.amount)) + '</span>' +
+          (variation !== null
+            ? '<span class="mt-0.5 flex items-center justify-end gap-1 text-[11px] ' +
+              (variation >= 0 ? 'text-success-600' : 'text-error-500') + '">' +
+              icon(variation >= 0 ? 'trending-up' : 'trending-down', { size: 11 }) +
+              esc(UI.fmtSignedPercent(variation, 1)) +
+              '<span class="text-muted">(' + esc(UI.fmt(fee.adjustedFrom || 0)) + ')</span></span>'
+            : '') +
+          '</td>' +
+          '<td class="px-5 py-3 whitespace-nowrap text-muted">' + esc(UI.fmtDate(fee.dueAt)) + '</td>' +
+          '<td class="px-5 py-3">' + UI.feePill(Query.feeStatus(fee)) + '</td>' +
+          '<td class="px-5 py-3 text-right"><span class="inline-flex flex-wrap justify-end gap-2">' + pay +
+          '<button type="button" data-action="fee-adjust" data-fee="' + fee.id + '" class="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-themed px-2.5 py-1.5 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+          icon('trending-up', { size: 14 }) + t('fees.adjust') + '</button></span></td></tr>';
+      }).join('');
+
+      const table =
+        '<div class="surface-card min-w-0 overflow-hidden rounded-2xl border shadow-theme-sm xl:col-span-2">' +
+        (rows.length === 0
+          ? UI.emptyState({ icon: 'banknote', title: t('fees.emptyTitle'), description: t('fees.emptyDesc') })
+          : '<div class="overflow-x-auto"><table class="w-full min-w-[48rem] text-left text-sm">' +
+            '<thead><tr class="border-b border-themed">' +
+            '<th class="px-5 py-3 font-medium text-muted">' + t('common.client') + '</th>' +
+            '<th class="px-5 py-3 text-right font-medium text-muted">' + t('fees.amount') + '</th>' +
+            '<th class="px-5 py-3 font-medium text-muted">' + t('fees.dueAt') + '</th>' +
+            '<th class="px-5 py-3 font-medium text-muted">' + t('common.status') + '</th>' +
+            '<th class="px-5 py-3 text-right font-medium text-muted">' + t('common.actions') + '</th>' +
+            '</tr></thead><tbody>' + trs + '</tbody></table></div>') +
+        '</div>';
+
+      const delinquency =
+        '<section class="surface-card min-w-0 rounded-2xl border shadow-theme-sm">' +
+        '<header class="border-b border-themed px-5 py-4">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('fees.delinquencyTitle') + '</h2>' +
+        '<p class="mt-0.5 text-xs text-muted">' + t('fees.delinquencyHint') + '</p></header>' +
+        (owing.length === 0
+          ? '<p class="px-5 py-6 text-sm text-muted">' + t('fees.noDelinquency') + '</p>'
+          : '<ul class="divide-y divide-themed">' +
+            owing.map(function (row) {
+              const client = Query.clientById(st.clients, row.clientId);
+              return '<li class="flex items-start justify-between gap-3 px-5 py-3.5">' +
+                '<div class="min-w-0">' +
+                (client
+                  ? '<a href="app-cliente.html?id=' + encodeURIComponent(client.slug) + '" class="block truncate text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+                    esc(Query.clientLabel(client)) + '</a>'
+                  : '<span class="text-sm">—</span>') +
+                '<p class="mt-0.5 text-xs text-muted">' +
+                t('fees.delinquentSince', {
+                  count: row.months,
+                  competence: row.since ? UI.fmtCompetence(row.since) : '',
+                }) +
+                '</p></div>' +
+                '<span class="shrink-0 text-sm font-semibold text-error-500">' + esc(UI.fmt(row.amount)) + '</span></li>';
+            }).join('') +
+            '</ul>') +
+        '</section>';
+
+      document.getElementById('page').innerHTML =
+        header + kpis + filters + '<div class="grid gap-6 xl:grid-cols-3">' + table + delinquency + '</div>';
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

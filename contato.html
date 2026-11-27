@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Contato — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    // Os exemplos de preenchimento vêm do dado do escritório, não de string
+    // traduzida: um `@` cru numa mensagem quebraria a renderização no vue-i18n.
+    const CHANNELS = [
+      { icon: 'mail', labelKey: 'contact.channels.email', value: Data.OFFICE.email },
+      { icon: 'phone', labelKey: 'contact.channels.phone', value: Data.OFFICE.phone },
+      { icon: 'map-pin', labelKey: 'contact.channels.address', value: Data.OFFICE.address + ' — ' + Data.OFFICE.city + '/' + Data.OFFICE.state },
+    ];
+
+    const FIELDS = ['name', 'company', 'email', 'phone', 'regime', 'message', 'accept'];
+    const EMPTY = { name: '', company: '', email: '', phone: '', regime: '', message: '', accept: false };
+    let values = Object.assign({}, EMPTY);
+    let touched = {};
+
+    /** Mesmas regras do schema Yup do React. */
+    function errorsOf(v) {
+      const t = UI.t;
+      const e = {};
+      if (!v.name) e.name = t('validation.required');
+      if (!v.company) e.company = t('validation.required');
+      if (!v.email) e.email = t('validation.required');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = t('validation.email');
+      if (!v.phone) e.phone = t('validation.required');
+      else if (v.phone.length < 8) e.phone = t('validation.min', { count: 8 });
+      if (!v.regime) e.regime = t('validation.required');
+      if (!v.message) e.message = t('validation.required');
+      else if (v.message.length < 10) e.message = t('validation.min', { count: 10 });
+      if (!v.accept) e.accept = t('validation.accept');
+      return e;
+    }
+
+    const BASE_CONTROL =
+      'focus-ring w-full rounded-lg border bg-transparent px-3.5 py-2.5 text-sm text-body placeholder:text-muted disabled:opacity-50';
+
+    /**
+     * Redesenha só o retorno de um campo. Um `renderPage()` inteiro no `blur`
+     * trocaria o botão de enviar debaixo do clique e o `submit` nunca chegaria.
+     */
+    function refreshField(name) {
+      const t = UI.t, esc = UI.esc;
+      const errors = errorsOf(values);
+      const wrap = document.querySelector('[data-field="' + name + '"]');
+      if (!wrap) return;
+      const bad = !!(touched[name] && errors[name]);
+      const control = wrap.querySelector('input, select, textarea');
+      if (control && control.type !== 'checkbox') {
+        control.classList.toggle('border-error-500', bad);
+        control.classList.toggle('border-themed', !bad);
+      }
+      const slot = wrap.querySelector('[data-feedback]');
+      if (!slot) return;
+      const hint = slot.getAttribute('data-hint') || '';
+      slot.innerHTML = bad
+        ? '<p class="text-xs text-error-500">' + esc(errors[name]) + '</p>'
+        : hint
+          ? '<p class="text-xs text-muted">' + esc(hint) + '</p>'
+          : '';
+    }
+
+    function refreshAll() {
+      FIELDS.forEach(refreshField);
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('contact.title'));
+
+      const errors = errorsOf(values);
+
+      function fieldCls(name) {
+        return BASE_CONTROL + ' ' + (touched[name] && errors[name] ? 'border-error-500' : 'border-themed');
+      }
+      function feedback(name, hint) {
+        const inner =
+          touched[name] && errors[name]
+            ? '<p class="text-xs text-error-500">' + esc(errors[name]) + '</p>'
+            : hint
+              ? '<p class="text-xs text-muted">' + esc(hint) + '</p>'
+              : '';
+        return '<div data-feedback data-hint="' + esc(hint || '') + '">' + inner + '</div>';
+      }
+      function textField(name, label, opts) {
+        opts = opts || {};
+        return '<div class="space-y-1.5" data-field="' + name + '">' +
+          '<label for="f-' + name + '" class="block text-sm font-medium text-heading">' + label + '</label>' +
+          '<input id="f-' + name + '" name="' + name + '" ' + (opts.type ? 'type="' + opts.type + '"' : '') +
+          ' value="' + esc(values[name]) + '" placeholder="' + esc(opts.placeholder || '') + '" class="' + fieldCls(name) + '"/>' +
+          feedback(name) + '</div>';
+      }
+
+      const regimeOptions =
+        '<option value="">' + t('contact.form.regimePlaceholder') + '</option>' +
+        Query.REGIMES.map(function (r) {
+          return '<option value="' + r + '" ' + (values.regime === r ? 'selected' : '') + '>' + t('regimes.' + r + '.name') + '</option>';
+        }).join('') +
+        '<option value="nao-sei" ' + (values.regime === 'nao-sei' ? 'selected' : '') + '>' + t('contact.form.regimeUnknown') + '</option>';
+
+      const form =
+        '<form data-contact class="space-y-5" novalidate>' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        textField('name', t('contact.form.name'), { placeholder: 'Marina Bastos' }) +
+        textField('company', t('contact.form.company'), { placeholder: 'Nortec Soluções em TI Ltda' }) +
+        '</div>' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        textField('email', t('contact.form.email'), { type: 'email', placeholder: Data.OFFICE.email }) +
+        textField('phone', t('contact.form.phone'), { placeholder: Data.OFFICE.phone }) +
+        '</div>' +
+        '<div class="space-y-1.5" data-field="regime"><label for="f-regime" class="block text-sm font-medium text-heading">' + t('contact.form.regime') + '</label>' +
+        '<select id="f-regime" name="regime" class="' + fieldCls('regime') + '">' + regimeOptions + '</select>' +
+        feedback('regime', t('contact.form.regimeHint')) + '</div>' +
+        '<div class="space-y-1.5" data-field="message"><label for="f-message" class="block text-sm font-medium text-heading">' + t('contact.form.message') + '</label>' +
+        '<textarea id="f-message" name="message" rows="5" placeholder="' + esc(t('contact.form.messagePlaceholder')) + '" class="' + fieldCls('message') + '">' + esc(values.message) + '</textarea>' +
+        feedback('message') + '</div>' +
+        '<div class="space-y-1.5" data-field="accept"><label class="flex items-start gap-2.5 text-sm text-body">' +
+        '<input type="checkbox" name="accept" ' + (values.accept ? 'checked' : '') + ' class="mt-0.5 h-4 w-4 shrink-0 rounded border-themed accent-brand-500"/>' +
+        '<span class="min-w-0">' + t('contact.form.accept') + '</span></label>' +
+        feedback('accept') + '</div>' +
+        '<button type="submit" class="focus-ring flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-60 sm:w-auto sm:px-8">' +
+        icon('mail', { size: 16 }) + t('contact.form.submit') + '</button>' +
+        '</form>';
+
+      const channels = CHANNELS.map(function (c) {
+        return '<div class="surface-card flex items-start gap-3 rounded-2xl border p-5">' +
+          '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' +
+          icon(c.icon, { size: 18 }) + '</span>' +
+          '<div class="min-w-0"><p class="text-sm font-semibold text-heading">' + t(c.labelKey) + '</p>' +
+          '<p class="mt-0.5 text-sm break-words text-muted">' + esc(c.value) + '</p></div></div>';
+      }).join('');
+
+      const page = document.getElementById('page');
+      page.innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">' +
+        '<header class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('contact.eyebrow') + '</p>' +
+        '<h1 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('contact.title') + '</h1>' +
+        '<p class="mt-3 text-muted">' + t('contact.subtitle') + '</p></header>' +
+        '<div class="mt-10 grid gap-8 lg:grid-cols-5">' +
+        '<div class="min-w-0 lg:col-span-3"><div class="surface-card rounded-2xl border border-themed p-6 shadow-theme-sm md:p-8">' + form + '</div></div>' +
+        '<aside class="min-w-0 space-y-4 lg:col-span-2">' + channels +
+        '<div class="rounded-2xl border border-dashed border-themed p-5">' +
+        '<h2 class="text-sm font-semibold text-heading">' + t('contact.demoTitle') + '</h2>' +
+        '<p class="mt-1.5 text-sm text-muted">' + t('contact.demoDesc') + '</p></div>' +
+        '</aside></div></div>';
+
+      const el = page.querySelector('[data-contact]');
+
+      function capture(e) {
+        const input = e.target;
+        if (!input.name) return;
+        values[input.name] = input.type === 'checkbox' ? input.checked : input.value;
+      }
+
+      el.addEventListener('input', function (e) {
+        capture(e);
+        if (touched[e.target.name]) refreshField(e.target.name);
+      });
+      el.addEventListener('change', function (e) {
+        capture(e);
+        touched[e.target.name] = true;
+        refreshField(e.target.name);
+      });
+      el.addEventListener(
+        'blur',
+        function (e) {
+          if (!e.target.name) return;
+          touched[e.target.name] = true;
+          refreshField(e.target.name);
+        },
+        true
+      );
+      el.addEventListener('submit', function (e) {
+        e.preventDefault();
+        FIELDS.forEach(function (k) {
+          touched[k] = true;
+        });
+        if (Object.keys(errorsOf(values)).length > 0) {
+          refreshAll();
+          return;
+        }
+        UI.notify(t('contact.success'), 'success');
+        values = Object.assign({}, EMPTY);
+        touched = {};
+        window.renderPage();
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

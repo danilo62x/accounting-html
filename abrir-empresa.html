@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Abrir empresa — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STEPS = ['activity', 'partners', 'regime'];
+    const PARTNER_RANGE = [1, 2, 3, 4, 5];
+
+    let step = 0;
+    let activity = Data.ACTIVITY_OPTIONS[1].slug;
+    let partners = 2;
+    let regime = 'simples';
+    let lead = { name: '', email: '', phone: '' };
+    let sent = false;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('open.title'));
+
+      const option = Data.ACTIVITY_OPTIONS.filter(function (a) { return a.slug === activity; })[0] || Data.ACTIVITY_OPTIONS[0];
+
+      // Um MEI é sempre de titular único: escolher mais de um sócio tira o MEI
+      // da lista, e a estimativa acompanha a escolha.
+      const allowedRegimes = option.regimes.filter(function (r) { return r === 'mei' ? partners === 1 : true; });
+      const effectiveRegime = allowedRegimes.indexOf(regime) >= 0 ? regime : allowedRegimes[0];
+
+      const setup = Data.REGIME_SETUP[effectiveRegime];
+      const extraPartners = Math.max(0, partners - 1);
+      const estimate = {
+        fees: option.fees + setup.setup + extraPartners * Data.PARTNER_COST,
+        days: option.days + setup.days + extraPartners * Data.PARTNER_DAYS,
+        monthly: setup.monthly,
+      };
+
+      const header =
+        '<header class="max-w-2xl">' +
+        '<p class="text-sm font-semibold tracking-wider text-brand-500 uppercase">' + t('open.eyebrow') + '</p>' +
+        '<h1 class="mt-2 text-title-sm font-bold text-heading sm:text-title-md">' + t('open.title') + '</h1>' +
+        '<p class="mt-3 text-muted">' + t('open.subtitle') + '</p></header>';
+
+      const stepButtons = STEPS.map(function (key, index) {
+        const active = step === index;
+        const done = step > index;
+        return '<button type="button" data-step="' + index + '" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-4 py-3 text-left transition ' +
+          (active ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/15' : 'border-themed hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+          '<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ' +
+          (done ? 'bg-success-500 text-white' : active ? 'bg-brand-500 text-white' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400') + '">' +
+          (done ? icon('check', { size: 15 }) : index + 1) + '</span>' +
+          '<span class="min-w-0"><span class="block truncate text-sm font-medium text-heading">' + t('open.steps.' + key + '.title') + '</span>' +
+          '<span class="block truncate text-xs text-muted">' + t('open.steps.' + key + '.hint') + '</span></span></button>';
+      }).join('');
+
+      let panel = '';
+      if (step === 0) {
+        const options = Data.ACTIVITY_OPTIONS.map(function (item) {
+          return '<label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ' +
+            (activity === item.slug ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/15' : 'border-themed hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+            '<input type="radio" name="activity" data-activity value="' + item.slug + '" ' + (activity === item.slug ? 'checked' : '') +
+            ' class="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"/>' +
+            '<span class="min-w-0"><span class="block text-sm font-medium text-heading">' + t('open.activities.' + item.slug + '.name') + '</span>' +
+            '<span class="mt-0.5 block text-xs text-muted">' + t('open.activities.' + item.slug + '.desc') + '</span></span></label>';
+        }).join('');
+        panel =
+          '<fieldset><legend class="text-base font-semibold text-heading">' + t('open.steps.activity.title') + '</legend>' +
+          '<p class="mt-1.5 text-sm text-muted">' + t('open.steps.activity.desc') + '</p>' +
+          '<div class="mt-5 grid gap-3 sm:grid-cols-2">' + options + '</div></fieldset>';
+      } else if (step === 1) {
+        const buttons = PARTNER_RANGE.map(function (n) {
+          return '<button type="button" data-partners="' + n + '" aria-pressed="' + (partners === n) + '" class="h-12 w-12 rounded-xl border text-sm font-semibold transition ' +
+            (partners === n ? 'border-brand-500 bg-brand-500 text-white' : 'border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' + n + '</button>';
+        }).join('');
+        panel =
+          '<fieldset><legend class="text-base font-semibold text-heading">' + t('open.steps.partners.title') + '</legend>' +
+          '<p class="mt-1.5 text-sm text-muted">' + t('open.steps.partners.desc') + '</p>' +
+          '<div class="mt-5 flex flex-wrap gap-2">' + buttons + '</div>' +
+          '<p class="mt-4 text-xs text-muted">' + t('open.partnerCost', { value: UI.fmt(Data.PARTNER_COST) }) + '</p></fieldset>';
+      } else {
+        const options = allowedRegimes.map(function (r) {
+          return '<label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ' +
+            (effectiveRegime === r ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/15' : 'border-themed hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+            '<input type="radio" name="regime" data-regime value="' + r + '" ' + (effectiveRegime === r ? 'checked' : '') +
+            ' class="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"/>' +
+            '<span class="min-w-0"><span class="block text-sm font-medium text-heading">' + t('regimes.' + r + '.name') + '</span>' +
+            '<span class="mt-0.5 block text-xs text-muted">' + t('regimes.' + r + '.desc') + '</span></span></label>';
+        }).join('');
+        panel =
+          '<fieldset><legend class="text-base font-semibold text-heading">' + t('open.steps.regime.title') + '</legend>' +
+          '<p class="mt-1.5 text-sm text-muted">' + t('open.steps.regime.desc') + '</p>' +
+          '<div class="mt-5 space-y-3">' + options + '</div>' +
+          (option.regimes.indexOf('mei') < 0 ? '<p class="mt-4 text-xs text-muted">' + t('open.noMei') + '</p>' : '') +
+          '</fieldset>';
+      }
+
+      const nav =
+        '<div class="mt-8 flex items-center justify-between gap-3">' +
+        '<button type="button" data-nav="prev" ' + (step === 0 ? 'disabled' : '') +
+        ' class="focus-ring inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 disabled:opacity-40 dark:hover:bg-gray-800">' +
+        icon('arrow-left', { size: 16 }) + t('common.previous') + '</button>' +
+        '<button type="button" data-nav="next" ' + (step === STEPS.length - 1 ? 'disabled' : '') +
+        ' class="focus-ring inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-40">' +
+        t('common.next') + icon('arrow-right', { size: 16 }) + '</button></div>';
+
+      // ---- Estimativa + lead ----
+      const estimateCard =
+        '<div class="surface-card rounded-2xl border p-6 shadow-theme-sm">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('open.estimateTitle') + '</h2>' +
+        '<p class="mt-1.5 text-xs text-muted">' + t('open.estimateHint') + '</p>' +
+        '<dl class="mt-5 space-y-4">' +
+        '<div class="flex items-baseline justify-between gap-3"><dt class="min-w-0 text-sm text-muted">' + t('open.estimateFees') + '</dt>' +
+        '<dd class="text-lg font-bold whitespace-nowrap text-heading">' + esc(UI.fmt(estimate.fees)) + '</dd></div>' +
+        '<div class="flex items-baseline justify-between gap-3"><dt class="min-w-0 text-sm text-muted">' + t('open.estimateDays') + '</dt>' +
+        '<dd class="text-lg font-bold whitespace-nowrap text-heading">' + t('open.days', { count: estimate.days }) + '</dd></div>' +
+        '<div class="flex items-baseline justify-between gap-3 border-t border-themed pt-4"><dt class="min-w-0 text-sm text-muted">' + t('open.estimateMonthly') + '</dt>' +
+        '<dd class="text-lg font-bold whitespace-nowrap text-brand-600 dark:text-brand-400">' + esc(UI.fmt(estimate.monthly)) + '</dd></div>' +
+        '</dl>' +
+        '<div class="mt-5 flex flex-wrap gap-2">' +
+        UI.badge(t('open.activities.' + option.slug + '.name'), 'gray') +
+        UI.badge(t('open.partnersCount', { count: partners }), 'gray') +
+        UI.badge(t('regimes.' + effectiveRegime + '.short'), 'brand') +
+        '</div></div>';
+
+      const leadForm = sent
+        ? '<div class="mt-5 flex items-start gap-3 rounded-xl border border-success-200 bg-success-50 p-4 dark:border-success-500/30 dark:bg-success-500/10">' +
+          icon('check-circle', { size: 18, className: 'mt-0.5 shrink-0 text-success-600' }) +
+          '<p class="min-w-0 text-sm text-success-700 dark:text-success-500">' + t('open.leadSuccess') + '</p></div>'
+        : '<form data-lead class="mt-5 space-y-4">' +
+          '<div><label for="lead-name" class="mb-1.5 block text-sm font-medium text-heading">' + t('open.leadName') + '</label>' +
+          '<input id="lead-name" name="name" required value="' + esc(lead.name) + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/></div>' +
+          '<div><label for="lead-email" class="mb-1.5 block text-sm font-medium text-heading">' + t('open.leadEmail') + '</label>' +
+          '<input id="lead-email" name="email" type="email" required value="' + esc(lead.email) + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/></div>' +
+          '<div><label for="lead-phone" class="mb-1.5 block text-sm font-medium text-heading">' + t('open.leadPhone') + '</label>' +
+          '<input id="lead-phone" name="phone" required value="' + esc(lead.phone) + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/></div>' +
+          '<button type="submit" class="focus-ring flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          icon('send', { size: 16 }) + t('open.leadCta') + '</button></form>';
+
+      const leadCard =
+        '<div class="surface-card rounded-2xl border p-6 shadow-theme-sm">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('open.leadTitle') + '</h2>' +
+        '<p class="mt-1.5 text-sm text-muted">' + t('open.leadDesc') + '</p>' + leadForm + '</div>';
+
+      const page = document.getElementById('page');
+      page.innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">' + header +
+        '<div class="mt-10 grid gap-8 lg:grid-cols-5">' +
+        '<div class="min-w-0 lg:col-span-3">' +
+        '<div class="flex flex-col gap-3 sm:flex-row">' + stepButtons + '</div>' +
+        '<div class="surface-card mt-6 rounded-2xl border p-6 shadow-theme-sm md:p-8">' + panel + nav + '</div></div>' +
+        '<aside class="min-w-0 space-y-5 lg:col-span-2">' + estimateCard + leadCard + '</aside>' +
+        '</div></div>';
+
+      page.querySelectorAll('[data-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          step = Number(btn.getAttribute('data-step'));
+          window.renderPage();
+        });
+      });
+      page.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          step = btn.getAttribute('data-nav') === 'prev' ? Math.max(0, step - 1) : Math.min(STEPS.length - 1, step + 1);
+          window.renderPage();
+        });
+      });
+      page.querySelectorAll('[data-activity]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          activity = radio.value;
+          window.renderPage();
+        });
+      });
+      page.querySelectorAll('[data-partners]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          partners = Number(btn.getAttribute('data-partners'));
+          window.renderPage();
+        });
+      });
+      page.querySelectorAll('[data-regime]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          regime = radio.value;
+          window.renderPage();
+        });
+      });
+
+      const form = page.querySelector('[data-lead]');
+      if (form) {
+        form.addEventListener('input', function (e) {
+          if (e.target.name) lead[e.target.name] = e.target.value;
+        });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          sent = true;
+          UI.notify(t('open.leadSuccess'), 'success');
+          window.renderPage();
+        });
+      }
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

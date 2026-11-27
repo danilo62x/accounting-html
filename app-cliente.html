@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Cliente — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tab = 0;
+
+    window.onTabChange = function (index) {
+      tab = index;
+    };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+
+      const st = AC.get();
+      const competence = Filters.get().competence;
+      const id = new URLSearchParams(window.location.search).get('id') || '';
+      const client = Query.clientBySlug(st.clients, id);
+
+      if (!client) {
+        UI.setTitle(t('clients.notFound'));
+        document.getElementById('page').innerHTML =
+          '<div class="surface-card rounded-2xl border">' +
+          UI.emptyState({
+            icon: 'building',
+            title: t('clients.notFound'),
+            description: t('clients.notFoundDesc'),
+            action:
+              '<a href="app-clientes.html" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' +
+              t('clients.backToList') + '</a>',
+          }) +
+          '</div>';
+        return;
+      }
+
+      UI.setTitle(Query.clientLabel(client));
+
+      const clientObligations = Query.byCompetence(Query.byClient(st.obligations, client.id), competence);
+      const clientDocs = Query.byCompetence(Query.byClient(st.docs, client.id), competence);
+      const clientFees = Query.byClient(st.fees, client.id);
+      const clientTaxes = Query.taxesOfClient(st.taxes, client.id, competence);
+      const owing = Query.delinquencyOf(st.fees, client.id);
+      const accountant = Query.memberById(st.members, client.accountantId);
+
+      // ---- Aba Cadastro ----
+      const registrationRows = [
+        { label: t('clients.legalName'), value: client.name },
+        { label: t('clients.tradeName'), value: client.tradeName },
+        { label: t('clients.cnpj'), value: client.cnpj },
+        { label: t('clients.activity'), value: t('activities.' + client.activity) },
+        { label: t('clients.openedAt'), value: UI.fmtDate(client.openedAt) },
+        { label: t('clients.city'), value: client.city + ' / ' + client.state },
+      ].map(function (row) {
+        return '<div class="min-w-0"><dt class="text-xs text-muted">' + esc(row.label) + '</dt>' +
+          '<dd class="mt-0.5 text-sm font-medium break-words text-heading">' + esc(row.value) + '</dd></div>';
+      }).join('');
+
+      const partnerRows = client.partners.map(function (partner) {
+        return '<li class="flex items-center justify-between gap-3 py-3">' +
+          '<span class="flex min-w-0 items-center gap-3">' + UI.avatar(null, partner.name, 'sm') +
+          '<span class="min-w-0 truncate text-sm text-body">' + esc(partner.name) + '</span></span>' +
+          '<span class="shrink-0 text-sm font-semibold text-heading">' + partner.share + '%</span></li>';
+      }).join('');
+
+      const registration =
+        '<div class="grid gap-6 lg:grid-cols-3">' +
+        '<div class="min-w-0 space-y-6 lg:col-span-2">' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('clients.tabs.registration') + '</h3>' +
+        '<dl class="mt-4 grid gap-4 sm:grid-cols-2">' + registrationRows + '</dl></section>' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h3 class="text-base font-semibold text-heading">' + t('clients.partners') + '</h3>' +
+        '<ul class="mt-4 divide-y divide-themed">' + partnerRows + '</ul></section>' +
+        '</div>' +
+        '<aside class="min-w-0 space-y-6">' +
+        '<section class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        '<img src="' + esc(Data.acImage(client.seeds[0], 640, 280)) + '" alt="" loading="lazy" class="h-32 w-full object-cover"/>' +
+        '<div class="p-5"><p class="text-xs text-muted">' + t('clients.accountant') + '</p>' +
+        '<div class="mt-2 flex items-center gap-3">' + UI.avatar(accountant && accountant.avatar, accountant && accountant.name, 'md') +
+        '<div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + esc((accountant && accountant.name) || '—') + '</p>' +
+        '<p class="truncate text-xs text-muted">' + (accountant ? t('memberRoles.' + accountant.role) : '') + '</p></div></div></div></section>' +
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm">' +
+        '<p class="text-xs text-muted">' + t('fees.monthly') + '</p>' +
+        '<p class="mt-1 text-title-sm font-bold break-words text-heading">' + esc(UI.fmt(client.fee)) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + t('fees.dueDay', { day: client.feeDueDay }) + '</p>' +
+        (owing.months > 0
+          ? '<p class="mt-3 flex items-start gap-2 rounded-lg bg-error-50 px-3 py-2 text-xs text-error-600 dark:bg-error-500/10 dark:text-error-400">' +
+            icon('alert-triangle', { size: 14, className: 'mt-0.5 shrink-0' }) +
+            '<span class="min-w-0">' +
+            t('fees.delinquentSince', { count: owing.months, competence: owing.since ? UI.fmtCompetence(owing.since) : '' }) +
+            '</span></p>'
+          : '') +
+        '</section></aside></div>';
+
+      // ---- Aba Obrigações ----
+      const obligationsTab =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        UI.obligationTable({
+          obligations: clientObligations,
+          clients: st.clients,
+          members: st.members,
+          showClient: false,
+          canClose: true,
+          canReopen: true,
+          emptyTitle: t('obligations.emptyTitle'),
+          emptyDesc: t('obligations.emptyDesc'),
+        }) +
+        '</div>';
+
+      // ---- Aba Documentos ----
+      const docsTab =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        (clientDocs.length === 0
+          ? UI.emptyState({ icon: 'inbox', title: t('docs.emptyTitle'), description: t('docs.emptyDesc') })
+          : '<ul class="divide-y divide-themed">' +
+            clientDocs.map(function (doc) {
+              return '<li>' + UI.docRow(doc, client, { showClient: false }) + '</li>';
+            }).join('') +
+            '</ul>') +
+        '</div>';
+
+      // ---- Aba Honorários ----
+      const feeRows = clientFees
+        .slice()
+        .sort(function (a, b) { return a.competence < b.competence ? 1 : -1; })
+        .map(function (fee) {
+          const variation = Query.feeVariation(fee);
+          return '<tr class="border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+            '<td class="px-5 py-3 whitespace-nowrap text-body">' + esc(UI.fmtCompetence(fee.competence)) + '</td>' +
+            '<td class="px-5 py-3 text-right whitespace-nowrap">' +
+            '<span class="font-medium text-heading">' + esc(UI.fmt(fee.amount)) + '</span>' +
+            (variation !== null
+              ? '<span class="mt-0.5 block text-[11px] ' + (variation >= 0 ? 'text-success-600' : 'text-error-500') + '">' +
+                esc(UI.fmt(fee.adjustedFrom || 0)) + ' → ' + esc(UI.fmtSignedPercent(variation, 1)) + '</span>'
+              : '') +
+            '</td>' +
+            '<td class="px-5 py-3 whitespace-nowrap text-muted">' + esc(UI.fmtDate(fee.dueAt)) + '</td>' +
+            '<td class="px-5 py-3">' + UI.feePill(Query.feeStatus(fee)) + '</td>' +
+            '<td class="px-5 py-3 text-right"><span class="inline-flex flex-wrap justify-end gap-2">' +
+            (!fee.paidAt
+              ? '<button type="button" data-action="fee-pay" data-fee="' + fee.id + '" class="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-success-500 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-success-600">' +
+                icon('check', { size: 14 }) + t('fees.pay') + '</button>'
+              : '') +
+            '<button type="button" data-action="fee-adjust" data-fee="' + fee.id + '" class="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-themed px-2.5 py-1.5 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon('trending-up', { size: 14 }) + t('fees.adjust') + '</button></span></td></tr>';
+        })
+        .join('');
+
+      const feesTab =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        '<div class="overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-sm">' +
+        '<thead><tr class="border-b border-themed">' +
+        '<th class="px-5 py-3 font-medium text-muted">' + t('common.competence') + '</th>' +
+        '<th class="px-5 py-3 text-right font-medium text-muted">' + t('fees.amount') + '</th>' +
+        '<th class="px-5 py-3 font-medium text-muted">' + t('fees.dueAt') + '</th>' +
+        '<th class="px-5 py-3 font-medium text-muted">' + t('common.status') + '</th>' +
+        '<th class="px-5 py-3 text-right font-medium text-muted">' + t('common.actions') + '</th>' +
+        '</tr></thead><tbody>' + feeRows + '</tbody></table></div></div>';
+
+      // ---- Aba Impostos ----
+      const taxesTab =
+        '<div class="space-y-4">' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm">' +
+        '<p class="text-xs text-muted">' + t('taxes.clientTotal', { competence: UI.fmtCompetence(competence) }) + '</p>' +
+        '<p class="mt-1 text-title-sm font-bold break-words text-heading">' + esc(UI.fmt(Query.taxTotal(clientTaxes))) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + t('taxes.totalHint', { count: clientTaxes.length }) + '</p></div>' +
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        UI.taxTable(clientTaxes, { canToggle: true }) +
+        '</div></div>';
+
+      const header = UI.pageHeader({
+        title: Query.clientLabel(client),
+        subtitle: client.name + ' · ' + client.cnpj,
+        crumbs: [
+          { label: t('appNav.clients'), href: 'app-clientes.html', icon: 'building' },
+          { label: Query.clientLabel(client) },
+        ],
+        action: UI.competencePicker('full'),
+      });
+
+      const chips =
+        '<div class="mb-6 flex flex-wrap items-center gap-2">' +
+        UI.regimePill(client.regime) +
+        UI.badge(esc(client.city + ' / ' + client.state), 'gray', { icon: 'map-pin' }) +
+        UI.badge(client.active ? t('clients.activeOnly') : t('clients.inactive'), client.active ? 'success' : 'gray') +
+        UI.badge(t('activities.' + client.activity), 'brand', { icon: 'calculator' }) +
+        '</div>';
+
+      document.getElementById('page').innerHTML =
+        header + chips +
+        UI.tabs(
+          [
+            { label: t('clients.tabs.registration'), icon: 'file-text', content: registration },
+            { label: t('clients.tabs.obligations'), icon: 'calendar-check', content: obligationsTab },
+            { label: t('clients.tabs.docs'), icon: 'inbox', content: docsTab },
+            { label: t('clients.tabs.fees'), icon: 'banknote', content: feesTab },
+            { label: t('clients.tabs.taxes'), icon: 'landmark', content: taxesTab },
+          ],
+          tab
+        );
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

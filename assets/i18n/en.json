@@ -1,0 +1,845 @@
+{
+  "brand": "Balanço",
+  "common": {
+    "all": "All",
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "clearFilters": "Clear filters",
+    "client": "Client",
+    "competence": "Period",
+    "delete": "Delete",
+    "edit": "Edit",
+    "error": "Something went wrong",
+    "guest": "Guest",
+    "next": "Next",
+    "noResults": "No results",
+    "previous": "Previous",
+    "save": "Save",
+    "search": "Search",
+    "status": "Status",
+    "theme": "Theme",
+    "viewAll": "View all"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "plans": "Plans",
+    "openCompany": "Open a company",
+    "contact": "Contact",
+    "login": "Sign in",
+    "office": "Office",
+    "quote": "Get a quote"
+  },
+  "appNav": {
+    "officeSection": "Office",
+    "routineSection": "Monthly routine",
+    "financeSection": "Finance",
+    "settingsSection": "Settings",
+    "dashboard": "Overview",
+    "clients": "Clients",
+    "obligations": "Filings",
+    "docs": "Documents",
+    "taxes": "Taxes",
+    "fees": "Fees",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "collapse": "Collapse menu",
+    "toggleSidebar": "Toggle menu",
+    "notifications": "Notifications",
+    "viewSite": "View site",
+    "alertTitle": "Deadlines at risk",
+    "alertCount_one": "{{count}} late filing",
+    "alertCount_other": "{{count}} late filings",
+    "alertEmpty": "Nothing due in the coming days.",
+    "openAlerts": "Open filings"
+  },
+  "regimes": {
+    "mei": {
+      "name": "MEI (micro-entrepreneur)",
+      "short": "MEI",
+      "desc": "Up to BRL 81k a year with a single owner."
+    },
+    "simples": {
+      "name": "Simples Nacional",
+      "short": "Simples",
+      "desc": "All taxes in a single slip, with a rate band per revenue tier."
+    },
+    "presumido": {
+      "name": "Presumed profit",
+      "short": "Presumed",
+      "desc": "Tax base presumed from revenue, assessed quarterly."
+    },
+    "real": {
+      "name": "Actual profit",
+      "short": "Actual",
+      "desc": "Assessed on book profit, with credits and full bookkeeping."
+    }
+  },
+  "obligationStatuses": {
+    "pendente": "Pending",
+    "atrasada": "Late",
+    "entregue": "Filed",
+    "prorrogada": "Extended",
+    "sem-movimento": "No activity"
+  },
+  "docStatuses": {
+    "aguardando": "Awaiting",
+    "recebido": "Received",
+    "aceito": "Accepted",
+    "recusado": "Rejected"
+  },
+  "docKinds": {
+    "nota": "Invoice",
+    "extrato": "Bank statement",
+    "folha": "Payroll",
+    "contrato": "Contract",
+    "outro": "Other"
+  },
+  "feeStatuses": {
+    "em-dia": "Paid",
+    "em-aberto": "Open",
+    "inadimplente": "Overdue"
+  },
+  "deadlineLevels": {
+    "vencida": "Overdue",
+    "hoje": "Due today",
+    "tres-dias": "Within 3 days",
+    "sete-dias": "Within 7 days",
+    "no-prazo": "On time"
+  },
+  "deadline": {
+    "today": "Due today",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "late_one": "{{count}} day late",
+    "late_other": "{{count}} days late"
+  },
+  "memberRoles": {
+    "socio": "Partner",
+    "contador": "Accountant",
+    "assistente": "Assistant"
+  },
+  "taxKinds": {
+    "das": {
+      "short": "DAS",
+      "name": "Simples Nacional collection slip"
+    },
+    "irpj": {
+      "short": "IRPJ",
+      "name": "Corporate income tax"
+    },
+    "csll": {
+      "short": "CSLL",
+      "name": "Social contribution on net profit"
+    },
+    "pis": {
+      "short": "PIS",
+      "name": "Social integration contribution"
+    },
+    "cofins": {
+      "short": "COFINS",
+      "name": "Social security funding contribution"
+    },
+    "iss": {
+      "short": "ISS",
+      "name": "Municipal service tax"
+    },
+    "icms": {
+      "short": "ICMS",
+      "name": "State goods and services tax"
+    }
+  },
+  "obligationNames": {
+    "das-mei": "Monthly MEI slip",
+    "pgdas-d": "Simples Nacional monthly return",
+    "dctfweb": "Federal tax debits and credits return",
+    "esocial": "Payroll events in eSocial",
+    "efd-reinf": "Withholding and other information filing",
+    "efd-contribuicoes": "PIS and COFINS filing",
+    "efd-icms-ipi": "ICMS and IPI tax filing",
+    "gia": "ICMS information and assessment return",
+    "dms-iss": "Monthly services return",
+    "fgts-digital": "Severance fund payment"
+  },
+  "obligationNotes": {
+    "prorrogada": "Deadline extended by a tax authority ruling.",
+    "sem-movimento": "Period closed with no activity."
+  },
+  "docTitles": {
+    "notas-saida": "Sales invoices",
+    "notas-entrada": "Purchase invoices",
+    "notas-servico": "Service invoices",
+    "extrato-bancario": "Bank statement",
+    "extrato-cartao": "Card statement",
+    "folha-pagamento": "Payroll sheet",
+    "ponto-eletronico": "Time sheet",
+    "contrato-social": "Articles of association",
+    "contrato-locacao": "Lease agreement",
+    "comprovante-pagamento": "Payment receipts",
+    "inventario-estoque": "Stock inventory"
+  },
+  "rejectReasons": {
+    "ilegivel": "Unreadable file",
+    "competencia-errada": "Wrong period",
+    "incompleto": "Incomplete document",
+    "duplicado": "Duplicate document",
+    "sem-assinatura": "Missing signature"
+  },
+  "activities": {
+    "atelie-costura": "Custom tailoring",
+    "alimentacao-marmitas": "Prepared meals",
+    "salao-beleza": "Beauty salon",
+    "manutencao-predial": "Building maintenance",
+    "fotografia": "Photography services",
+    "comercio-hortifruti": "Fruit and vegetable retail",
+    "desenvolvimento-software": "Software development",
+    "comercio-moveis": "Furniture retail",
+    "panificadora": "Bakery and pastry",
+    "clinica-medica": "Medical clinic",
+    "transporte-cargas": "Road freight transport",
+    "oficina-mecanica": "Vehicle maintenance",
+    "editora-livros": "Book publishing",
+    "academia": "Fitness activities",
+    "construcao-civil": "Building construction",
+    "distribuicao-bebidas": "Beverage distribution",
+    "consultoria-empresarial": "Management consulting",
+    "frigorifico": "Meat processing",
+    "hotelaria": "Hospitality",
+    "agropecuaria": "Farming and livestock",
+    "metalurgia": "Metalworking and machining",
+    "rede-farmacias": "Pharmacy retail",
+    "textil": "Textile manufacturing",
+    "distribuicao-combustiveis": "Fuel distribution"
+  },
+  "officeErrors": {
+    "notFound": "Record not found.",
+    "reasonRequired": "Enter a reason for the rejection.",
+    "alreadyClosed": "This record is already closed.",
+    "invalidAmount": "Enter a valid amount, different from the current one.",
+    "invalidDate": "The new date must be later than the current deadline."
+  },
+  "validation": {
+    "required": "Required field",
+    "email": "Invalid email",
+    "min_one": "At least {{count}} character",
+    "min_other": "At least {{count}} characters",
+    "accept": "You must accept to continue"
+  },
+  "cookie": {
+    "title": "This site uses cookies",
+    "desc": "We only store what is needed to remember theme, language and session.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "landing": {
+    "footer": {
+      "tagline": "An accounting practice with every legal deadline on screen, every document in the queue and every tax assessed in the right period.",
+      "rights": "All rights reserved.",
+      "privacy": "Privacy"
+    }
+  },
+  "auth": {
+    "loginTitle": "Sign in to the office",
+    "loginSubtitle": "Reach your client list, deadlines and document queue.",
+    "loginCta": "Sign in",
+    "loggingIn": "Signing in...",
+    "loginError": "Could not sign in. Check your details.",
+    "loginSuccess": "Welcome back!",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Keep me signed in",
+    "forgot": "Forgot password",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Register your practice and bring your client list to Balanço.",
+    "registerCta": "Create account",
+    "registerSuccess": "Account created!",
+    "name": "Name",
+    "organization": "Practice",
+    "terms": "I have read and accept the terms of use",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password also work."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The address changed or never existed. Head back to solid ground.",
+    "back": "Back to the office",
+    "home": "Go to home",
+    "services": "See services"
+  },
+  "home": {
+    "hero": {
+      "badge": "Accounting with deadlines in sight",
+      "title": "The legal deadline stops being a surprise",
+      "subtitle": "Client list, filing calendar, document queue and tax assessment in one place, period by period.",
+      "plans": "See plans",
+      "open": "Open a company",
+      "noSetup": "No migration fee",
+      "lgpd": "Data handled under Brazilian privacy law",
+      "rateLabel": "Filings completed",
+      "rateHint": "Closing {{competence}}"
+    },
+    "numbers": {
+      "clients": "Active clients",
+      "obligations": "Filings tracked",
+      "recurring": "Recurring fees",
+      "rate": "Filed on time"
+    },
+    "sizes": {
+      "eyebrow": "By company size",
+      "title": "Every size has a different routine",
+      "subtitle": "The filing package, the assessment and the document volume change as the company grows.",
+      "count_one": "{{count}} client in the book",
+      "count_other": "{{count}} clients in the book",
+      "mei": {
+        "title": "Micro-entrepreneur",
+        "desc": "One slip a month, an annual return and no payroll headaches."
+      },
+      "pequena": {
+        "title": "Small business",
+        "desc": "Simples Nacional, a lean payroll and invoices every day."
+      },
+      "media": {
+        "title": "Mid-sized company",
+        "desc": "Presumed profit, tax bookkeeping and quarterly assessment."
+      },
+      "grande": {
+        "title": "Large company",
+        "desc": "Actual profit, credits, digital bookkeeping blocks and monthly close."
+      }
+    },
+    "services": {
+      "eyebrow": "What we do",
+      "title": "Five fronts, one person in charge",
+      "all": "See all services"
+    },
+    "plans": {
+      "eyebrow": "Plans",
+      "title": "Pricing by tax regime",
+      "subtitle": "The fee follows how complex the assessment is, not the mood of the market."
+    },
+    "switch": {
+      "eyebrow": "How switching works",
+      "title": "Switching accountants takes four steps",
+      "subtitle": "It works whether you are opening the company now or already have a practice.",
+      "openCta": "Simulate opening",
+      "migrateCta": "Migrate my practice",
+      "proposta": {
+        "title": "Proposal",
+        "desc": "We look at the regime, invoice volume and payroll before quoting."
+      },
+      "procuracao": {
+        "title": "Power of attorney",
+        "desc": "Signed in minutes, it grants access to the portals and the tax history."
+      },
+      "transicao": {
+        "title": "Handover",
+        "desc": "We collect trial balances, open items and installment plans from the previous practice."
+      },
+      "operacao": {
+        "title": "Live",
+        "desc": "The first period lands on the calendar with an owner assigned."
+      }
+    },
+    "testimonials": {
+      "eyebrow": "Who already switched",
+      "title": "What clients say",
+      "nortec": "I used to find out about a deadline on the day itself. Now the system warns me a week ahead and the document is already accepted.",
+      "pilar-sul": "The assessment comes broken down per tax, with base and rate. I can check it without calling anyone.",
+      "vida-plena": "I sent the wrong statement and the rejection came with the reason spelled out. I resent it the same day."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "troca": {
+        "q": "Is switching practices a hassle?",
+        "a": "The electronic power of attorney handles access and we collect the files from your previous practice."
+      },
+      "prazo": {
+        "q": "How do I follow the deadlines?",
+        "a": "Every filing shows the legal deadline and the days left, with a warning when it is due today or already overdue."
+      },
+      "documentos": {
+        "q": "What do I need to send every month?",
+        "a": "Purchase and sales invoices, bank statements and payroll. The queue shows what is missing and what was accepted."
+      },
+      "regime": {
+        "q": "Do you review the tax regime?",
+        "a": "Yes, once a year and whenever revenue crosses a tier. The simulation uses your own figures."
+      },
+      "multa": {
+        "q": "What if a filing is late?",
+        "a": "The filing is flagged as late the moment the deadline passes, and the owner gets the alert."
+      },
+      "suporte": {
+        "q": "Who answers my request?",
+        "a": "Every company has a named accountant in charge, with an assistant following the monthly routine."
+      }
+    },
+    "cta": {
+      "title": "Want a quote based on your own figures?",
+      "desc": "Tell us the regime, the revenue and the payroll size. We reply within one business day.",
+      "action": "Request a quote"
+    }
+  },
+  "services": {
+    "eyebrow": "Services",
+    "title": "What the practice delivers",
+    "subtitle": "Five fronts with defined deliverables and an agreed turnaround in business days.",
+    "deliverables": "Deliverables",
+    "sla_one": "{{count}} business day",
+    "sla_other": "{{count}} business days",
+    "ctaTitle": "Need all of it together?",
+    "ctaDesc": "The plans by regime already include the full filing package.",
+    "seePlans": "See plans",
+    "talkToUs": "Talk to the practice",
+    "contabil": {
+      "title": "Bookkeeping",
+      "desc": "Bookkeeping, trial balances and statements ready for the bank and the partners.",
+      "items": {
+        "a": "Reconciled monthly trial balance",
+        "b": "Annual balance sheet and income statement",
+        "c": "Digital accounting records"
+      }
+    },
+    "fiscal": {
+      "title": "Tax",
+      "desc": "Tax assessment, slips issued and ancillary filings delivered.",
+      "items": {
+        "a": "Assessment per tax with base and rate",
+        "b": "Slips issued before the due date",
+        "c": "Tax bookkeeping and monthly returns"
+      }
+    },
+    "folha": {
+      "title": "Payroll",
+      "desc": "Hiring, holidays, terminations and periodic events filed on time.",
+      "items": {
+        "a": "Payroll closed by the fifth business day",
+        "b": "Hiring and termination events",
+        "c": "Severance fund and social security payments"
+      }
+    },
+    "societario": {
+      "title": "Corporate",
+      "desc": "Incorporation, amendments, licences and closure.",
+      "items": {
+        "a": "Incorporation with tax ID and permit",
+        "b": "Changes to partners and share capital",
+        "c": "Company dissolution and deregistration"
+      }
+    },
+    "consultoria": {
+      "title": "Advisory",
+      "desc": "Regime review, tax planning and reading of key indicators.",
+      "items": {
+        "a": "Regime comparison using your own figures",
+        "b": "Review of credits and withholdings",
+        "c": "Monthly indicator meeting"
+      }
+    }
+  },
+  "plans": {
+    "eyebrow": "Plans",
+    "title": "Plans by tax regime",
+    "subtitle": "Pick by revenue tier: the suggested plan moves with the number.",
+    "revenueLabel": "Monthly revenue",
+    "suggested": "Suggested plan",
+    "forYou": "For you",
+    "popular": "Most popular",
+    "perMonth": "per month",
+    "hire": "Get started",
+    "compare": "Compare",
+    "compareTitle": "Plan comparison",
+    "item": "Item",
+    "rows": {
+      "revenueCap": "Monthly revenue covered",
+      "employees": "Employees on payroll",
+      "documents": "Documents per month"
+    },
+    "compareFeatures": {
+      "a": "Monthly filings delivered",
+      "b": "Document queue",
+      "c": "Tax assessment",
+      "d": "Named accountant in charge",
+      "e": "Full payroll service",
+      "f": "Digital tax bookkeeping",
+      "g": "Advisory and tax planning"
+    },
+    "features": {
+      "mei": {
+        "a": "Monthly slip issued",
+        "b": "Annual return included",
+        "c": "Document queue",
+        "d": "Support by message"
+      },
+      "simples": {
+        "a": "Simples monthly return",
+        "b": "Payroll for up to ten employees",
+        "c": "Monthly trial balance",
+        "d": "Named accountant in charge",
+        "e": "Annual regime review"
+      },
+      "presumido": {
+        "a": "Full quarterly assessment",
+        "b": "Digital tax bookkeeping",
+        "c": "Payroll for up to forty employees",
+        "d": "Monthly bank reconciliation",
+        "e": "Statements for the bank",
+        "f": "Quarterly indicator meeting"
+      },
+      "real": {
+        "a": "Monthly assessment with credits",
+        "b": "Full digital bookkeeping blocks",
+        "c": "Payroll for up to two hundred employees",
+        "d": "Stock and inventory control",
+        "e": "Branch consolidation",
+        "f": "Annual tax planning",
+        "g": "Dedicated accountant and monthly meeting"
+      }
+    }
+  },
+  "open": {
+    "eyebrow": "Company setup",
+    "title": "Simulate opening in three steps",
+    "subtitle": "Activity, number of partners and regime set the registration cost and the time to an active tax ID.",
+    "steps": {
+      "activity": {
+        "title": "Activity",
+        "hint": "What the company will do",
+        "desc": "The activity determines licences, permits and review time."
+      },
+      "partners": {
+        "title": "Partners",
+        "hint": "How many people on the deed",
+        "desc": "Each extra partner adds notarisation and registry review."
+      },
+      "regime": {
+        "title": "Regime",
+        "hint": "How the company will pay tax",
+        "desc": "The regime changes the monthly fee and the filing package."
+      }
+    },
+    "activities": {
+      "comercio": {
+        "name": "Retail",
+        "desc": "Goods sold with a state tax registration."
+      },
+      "servicos": {
+        "name": "Services",
+        "desc": "Services billed with a municipal invoice."
+      },
+      "industria": {
+        "name": "Manufacturing",
+        "desc": "Raw material processing, with an environmental licence."
+      },
+      "tecnologia": {
+        "name": "Technology",
+        "desc": "Software and digital services, quick setup."
+      },
+      "saude": {
+        "name": "Healthcare",
+        "desc": "Requires a health permit and professional registration."
+      },
+      "alimentacao": {
+        "name": "Food service",
+        "desc": "Health permit, inspection and fire department clearance."
+      }
+    },
+    "partnerCost": "Each extra partner adds {{value}} in fees.",
+    "partnersCount_one": "{{count}} partner",
+    "partnersCount_other": "{{count}} partners",
+    "noMei": "This activity is not eligible for MEI.",
+    "estimateTitle": "Estimate",
+    "estimateHint": "Reference figures for São Paulo, excluding non-standard notary costs.",
+    "estimateFees": "Registration fees",
+    "estimateDays": "Estimated time",
+    "estimateMonthly": "Monthly fee",
+    "days_one": "{{count}} business day",
+    "days_other": "{{count}} business days",
+    "leadTitle": "Get the proposal",
+    "leadDesc": "We send the fee breakdown and the step-by-step in writing.",
+    "leadName": "Name",
+    "leadEmail": "Email",
+    "leadPhone": "Phone",
+    "leadCta": "Send me the proposal",
+    "leadSuccess": "We got your request. We reply within one business day."
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Talk to the practice",
+    "subtitle": "Tell us the regime and the volume so the quote comes out right.",
+    "success": "Message sent. Thank you!",
+    "demoTitle": "Rather see it from the inside?",
+    "demoDesc": "The office area is open with the demo account shown on the sign-in screen.",
+    "channels": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address"
+    },
+    "form": {
+      "name": "Your name",
+      "company": "Legal name",
+      "email": "Email",
+      "phone": "Phone",
+      "regime": "Tax regime",
+      "regimeHint": "If you are not sure, pick the last option.",
+      "regimePlaceholder": "Select",
+      "regimeUnknown": "I do not know yet",
+      "message": "Message",
+      "messagePlaceholder": "Tell us what the company does and how many invoices it issues per month.",
+      "accept": "I agree to be contacted about this request",
+      "submit": "Send message"
+    }
+  },
+  "dashboard": {
+    "title": "Overview",
+    "subtitle": "Period {{competence}}",
+    "byStatus": "Filings by status",
+    "rate": "{{value}} complete",
+    "dueToday": "Due today",
+    "nothingToday": "Nothing is due today",
+    "nothingTodayDesc": "Upcoming deadlines show up here once they fall inside the week.",
+    "recentDocs": "Latest documents",
+    "lateTitle": "Late filings",
+    "noLate": "No late filings in this period.",
+    "noObligations": "No filings in this period.",
+    "taxTotal": "Tax assessed",
+    "taxHint": "Sum of the taxes for {{competence}}",
+    "openTaxes": "Open assessment",
+    "kpi": {
+      "clients": "Active clients",
+      "clientsHint_one": "{{count}} client in the book",
+      "clientsHint_other": "{{count}} clients in the book",
+      "dueIn7": "Due within 7 days",
+      "lateHint_one": "{{count}} already late",
+      "lateHint_other": "{{count}} already late",
+      "pendingDocs": "Pending documents",
+      "docsHint": "Awaiting upload or review",
+      "feesOutstanding": "Fees outstanding",
+      "delinquentHint_one": "{{count}} client overdue",
+      "delinquentHint_other": "{{count}} clients overdue"
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle_one": "{{count}} company in the book",
+    "subtitle_other": "{{count}} companies in the book",
+    "searchPlaceholder": "Legal name, trade name, tax ID or city",
+    "company": "Company",
+    "cnpj": "Tax ID",
+    "regime": "Regime",
+    "situation": "Status",
+    "accountant": "Accountant in charge",
+    "month": "This period",
+    "activeOnly": "Active",
+    "inactiveOnly": "Inactive",
+    "inactive": "Inactive",
+    "legalName": "Legal name",
+    "tradeName": "Trade name",
+    "activity": "Main activity",
+    "openedAt": "Incorporated",
+    "city": "City",
+    "partners": "Ownership",
+    "showing_one": "{{count}} company listed",
+    "showing_other": "{{count}} companies listed",
+    "emptyTitle": "No company found",
+    "emptyDesc": "Adjust the search or clear the filters to see the whole book.",
+    "notFound": "Client not found",
+    "notFoundDesc": "This address points to a company no longer in the book.",
+    "backToList": "Back to the client list",
+    "view": {
+      "table": "Table view",
+      "grid": "Card view"
+    },
+    "tabs": {
+      "registration": "Details",
+      "obligations": "Filings",
+      "docs": "Documents",
+      "fees": "Fees",
+      "taxes": "Taxes"
+    }
+  },
+  "obligations": {
+    "title": "Filings",
+    "subtitle": "Legal deadlines for period {{competence}}",
+    "searchPlaceholder": "Code, name or client",
+    "obligation": "Filing",
+    "legalDue": "Legal deadline",
+    "deadline": "Countdown",
+    "owner": "Owner",
+    "close": "Close",
+    "closeTitle": "Close the filing",
+    "reopen": "Reopen",
+    "protocol": "Receipt number",
+    "protocolAuto": "Leave blank to generate automatically",
+    "protocolHint": "The receipt is stored alongside the filing date.",
+    "newDue": "New deadline",
+    "extendHint": "An extension only accepts a date after the current deadline.",
+    "noMovementHint": "No activity closes the period without filing any amounts, and it is different from filed.",
+    "allDone": "All done",
+    "lateCount_one": "{{count}} late",
+    "lateCount_other": "{{count}} late",
+    "openCount_one": "{{count}} open",
+    "openCount_other": "{{count}} open",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "outsideMonth_one": "{{count}} deadline falls outside this month",
+    "outsideMonth_other": "{{count}} deadlines fall outside this month",
+    "showing_one": "{{count}} filing listed",
+    "showing_other": "{{count}} filings listed",
+    "emptyTitle": "No filings here",
+    "emptyDesc": "Change the period or clear the filters to see the rest.",
+    "deliveredToast": "{{code}} filed with the receipt stored.",
+    "extendedToast": "Deadline for {{code}} extended.",
+    "noMovementToast": "{{code}} closed with no activity.",
+    "reopenedToast": "{{code}} is back in the queue.",
+    "view": {
+      "list": "List view",
+      "calendar": "Calendar view"
+    },
+    "modes": {
+      "entregar": "File it",
+      "prorrogar": "Extend",
+      "sem-movimento": "No activity"
+    },
+    "confirm": {
+      "entregar": "Confirm filing",
+      "prorrogar": "Extend deadline",
+      "sem-movimento": "Mark as no activity"
+    }
+  },
+  "docs": {
+    "title": "Documents",
+    "subtitle": "Queue for period {{competence}}",
+    "searchPlaceholder": "Title, client or reason",
+    "kind": "Type",
+    "accept": "Accept",
+    "reject": "Reject",
+    "request": "Ask again",
+    "markReceived": "Mark received",
+    "rejectTitle": "Reject document",
+    "rejectCta": "Reject and return",
+    "reasonLabel": "Reason for rejection",
+    "reasonRequired": "Write the reason before rejecting.",
+    "otherReason": "Other reason",
+    "customReason": "Describe the reason",
+    "rejectHint": "The document returns to the queue as awaiting, with the reason in plain sight: {{reason}}",
+    "rejectedBecause": "Rejected: {{reason}}",
+    "pendingCount_one": "{{count}} pending document",
+    "pendingCount_other": "{{count}} pending documents",
+    "showing_one": "{{count}} document listed",
+    "showing_other": "{{count}} documents listed",
+    "emptyTitle": "Empty queue",
+    "emptyDesc": "Change the period or the filter to see the documents sent.",
+    "acceptedToast": "Document accepted.",
+    "receivedToast": "Document marked as received.",
+    "rejectedToast": "Document rejected and returned to the queue.",
+    "requestedToast": "Reminder sent to the client."
+  },
+  "fees": {
+    "title": "Fees",
+    "subtitle": "Recurring billing for {{competence}}",
+    "monthly": "Monthly fee",
+    "amount": "Amount",
+    "dueAt": "Due date",
+    "dueDay": "Due on day {{day}} each month",
+    "billed": "Billed this period",
+    "received": "Received",
+    "outstanding": "Outstanding",
+    "pay": "Mark paid",
+    "reverse": "Undo payment",
+    "adjust": "Adjust",
+    "adjustTitle": "Adjust the fee",
+    "adjustCta": "Apply adjustment",
+    "currentValue": "Current amount",
+    "newValue": "New amount",
+    "variation": "Change",
+    "delinquentClients": "Overdue clients",
+    "delinquentHint": "Fee past due with no payment",
+    "delinquencyTitle": "Overdue accounts",
+    "delinquencyHint": "Derived from fees past due with no payment.",
+    "noDelinquency": "No overdue clients.",
+    "delinquentMonths_one": "{{count}} month open",
+    "delinquentMonths_other": "{{count}} months open",
+    "delinquentSince_one": "{{count}} month open since {{competence}}",
+    "delinquentSince_other": "{{count}} months open since {{competence}}",
+    "emptyTitle": "No fees in this period",
+    "emptyDesc": "Change the period or the status filter.",
+    "paidToast": "Fee marked as paid.",
+    "reversedToast": "Payment undone.",
+    "adjustedToast": "Adjustment applied with the previous amount stored."
+  },
+  "taxes": {
+    "title": "Taxes",
+    "subtitle": "Assessment for period {{competence}}",
+    "kind": "Tax",
+    "base": "Tax base",
+    "rate": "Rate",
+    "amount": "Amount",
+    "dueAt": "Due date",
+    "guide": "Slip",
+    "generate": "Generate slip",
+    "generated": "Slip generated",
+    "pending": "To generate",
+    "total": "Total",
+    "totalMonth": "Total assessed",
+    "pendingGuides": "Slips to issue",
+    "clientsCount": "Clients assessed",
+    "byKind": "By tax",
+    "clientTotal": "Client total for {{competence}}",
+    "openClient": "Open client record",
+    "totalHint_one": "Sum of {{count}} assessed tax",
+    "totalHint_other": "Sum of {{count}} assessed taxes",
+    "taxCount_one": "{{count}} tax",
+    "taxCount_other": "{{count}} taxes",
+    "footerHint_one": "{{count}} tax listed, totalling {{value}}",
+    "footerHint_other": "{{count}} taxes listed, totalling {{value}}",
+    "emptyTitle": "Nothing assessed here",
+    "emptyDesc": "Change the period or the tax filter.",
+    "generatedToast": "Slip generated and marked as settled.",
+    "reopenedToast": "Slip sent back for issuing."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Profile, practice, team and preferences.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "savedToast": "Changes saved.",
+    "appearance": "Appearance",
+    "darkMode": "Dark mode",
+    "darkModeHint": "Applies to both the public site and the office area.",
+    "language": "Language",
+    "data": "Demo data",
+    "dataHint": "The dataset covers the periods from {{first}} to {{last}}.",
+    "reset": "Reset data",
+    "resetToast": "Data restored.",
+    "cookiesOpen": "Set cookie choice",
+    "cookiesReview": "Review cookie choice",
+    "tabs": {
+      "profile": "Profile",
+      "office": "Practice",
+      "team": "Team",
+      "preferences": "Preferences"
+    },
+    "office": {
+      "legalName": "Legal name",
+      "cnpj": "Tax ID",
+      "crc": "Professional registration",
+      "phone": "Phone",
+      "email": "Email",
+      "site": "Website",
+      "address": "Address",
+      "city": "City"
+    },
+    "team": {
+      "title": "Practice team",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "removedToast": "Person removed from the team."
+    }
+  }
+}

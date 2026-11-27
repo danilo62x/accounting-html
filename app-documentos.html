@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Documentos — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const KINDS = ['nota', 'extrato', 'folha', 'contrato', 'outro'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('docs.title'));
+
+      const st = AC.get();
+      const f = Filters.get();
+      const competence = f.competence;
+      const monthDocs = Query.byCompetence(st.docs, competence);
+
+      // A situação exibida é derivada: `aguardando` com motivo é um recusado
+      // esperando reenvio.
+      const counts = { todos: monthDocs.length };
+      Query.DOC_STATUSES.forEach(function (s) {
+        counts[s] = monthDocs.filter(function (d) { return Query.docDisplayStatus(d) === s; }).length;
+      });
+
+      const term = String(f.docSearch || '').trim().toLowerCase();
+      const rows = monthDocs
+        .filter(function (doc) {
+          if (f.docStatus !== 'todos' && Query.docDisplayStatus(doc) !== f.docStatus) return false;
+          if (f.docKind !== 'todos' && doc.kind !== f.docKind) return false;
+          if (term) {
+            const client = Query.clientById(st.clients, doc.clientId);
+            const reason = doc.reason ? UI.tKeyOrText(doc.reason) : '';
+            const haystack = (t(doc.title) + ' ' + (client ? Query.clientLabel(client) : '') + ' ' + reason).toLowerCase();
+            if (haystack.indexOf(term) < 0) return false;
+          }
+          return true;
+        })
+        .sort(function (a, b) { return a.sentAt < b.sentAt ? 1 : -1; });
+
+      const header = UI.pageHeader({
+        title: t('docs.title'),
+        subtitle: t('docs.subtitle', { competence: UI.fmtCompetence(competence) }),
+        action: UI.competencePicker('full'),
+      });
+
+      // Passos da esteira — clicar filtra a lista.
+      const steps =
+        '<div class="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">' +
+        ['todos'].concat(Query.DOC_STATUSES).map(function (key) {
+          return '<button type="button" data-step="' + key + '" aria-pressed="' + (f.docStatus === key) + '" ' +
+            'class="surface-card min-w-0 rounded-xl border p-4 text-left transition ' +
+            (f.docStatus === key ? 'border-brand-500 ring-1 ring-brand-500' : 'hover:border-brand-300') + '">' +
+            '<p class="truncate text-xs text-muted">' + (key === 'todos' ? t('common.all') : t('docStatuses.' + key)) + '</p>' +
+            '<p class="mt-1 text-xl font-bold text-heading">' + (counts[key] || 0) + '</p></button>';
+        }).join('') +
+        '</div>';
+
+      const filters = UI.filterBar({
+        search: 'doc',
+        searchValue: f.docSearch,
+        searchPlaceholder: t('docs.searchPlaceholder'),
+        action: Filters.docFilterCount() > 0 ? UI.clearFiltersButton('docs') : '',
+        children: UI.filterSelect({
+          name: 'docKind',
+          label: t('docs.kind'),
+          value: f.docKind,
+          options: [{ value: 'todos', label: t('common.all') }].concat(
+            KINDS.map(function (k) { return { value: k, label: t('docKinds.' + k) }; })
+          ),
+        }),
+      });
+
+      const list =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        (rows.length === 0
+          ? UI.emptyState({
+              icon: 'inbox',
+              title: t('docs.emptyTitle'),
+              description: t('docs.emptyDesc'),
+              action:
+                Filters.docFilterCount() > 0
+                  ? '<button type="button" data-action="clear-filters" data-scope="docs" class="focus-ring rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' +
+                    t('common.clearFilters') + '</button>'
+                  : '',
+            })
+          : '<ul class="divide-y divide-themed">' +
+            rows.map(function (doc) {
+              return '<li>' + UI.docRow(doc, Query.clientById(st.clients, doc.clientId)) + '</li>';
+            }).join('') +
+            '</ul>') +
+        '</div>';
+
+      const showing = '<p class="mt-4 text-xs text-muted">' + t('docs.showing', { count: rows.length }) + '</p>';
+
+      const el = document.getElementById('page');
+      el.innerHTML = header + steps + filters + list + showing;
+
+      el.querySelectorAll('[data-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Filters.setDocStatus(btn.getAttribute('data-step'));
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

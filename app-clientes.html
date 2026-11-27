@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Clientes — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const PAGE_SIZE = 10;
+    let view = 'table';
+    let page = 1;
+
+    window.onPageChange = function (value) {
+      page = value;
+      window.renderPage();
+    };
+
+    // Mudou o filtro (ou a competência): a listagem volta para a primeira
+    // página, igual ao `setPage(1)` do React.
+    window.onFiltersChange = function () {
+      page = 1;
+    };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('clients.title'));
+
+      const st = AC.get();
+      const f = Filters.get();
+      const competence = f.competence;
+      const monthObligations = Query.byCompetence(st.obligations, competence);
+
+      let rows = Query.searchClients(st.clients, f.clientSearch);
+      if (f.regime !== 'todos') rows = rows.filter(function (c) { return c.regime === f.regime; });
+      if (f.active !== 'todos') rows = rows.filter(function (c) { return f.active === 'ativos' ? c.active : !c.active; });
+
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      const current = Math.min(page, totalPages);
+      const paged = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+      function statsOf(clientId) {
+        const mine = monthObligations.filter(function (o) { return o.clientId === clientId; });
+        return {
+          open: mine.filter(Query.isOpen).length,
+          late: mine.filter(function (o) { return Query.isLate(o); }).length,
+        };
+      }
+
+      const header = UI.pageHeader({
+        title: t('clients.title'),
+        subtitle: t('clients.subtitle', { count: st.clients.length }),
+        action: UI.competencePicker('full'),
+      });
+
+      const viewToggle =
+        '<div class="flex items-center gap-2">' +
+        (Filters.clientFilterCount() > 0 ? UI.clearFiltersButton('clients') : '') +
+        '<div class="inline-flex rounded-lg border border-themed p-1">' +
+        ['table', 'grid'].map(function (mode) {
+          return '<button type="button" data-view="' + mode + '" aria-pressed="' + (view === mode) + '" aria-label="' + esc(t('clients.view.' + mode)) + '" ' +
+            'class="flex h-8 w-8 items-center justify-center rounded-md transition ' +
+            (view === mode ? 'bg-brand-500 text-white' : 'text-muted hover:text-heading') + '">' +
+            icon(mode === 'table' ? 'list' : 'grid', { size: 16 }) + '</button>';
+        }).join('') +
+        '</div></div>';
+
+      const filters = UI.filterBar({
+        search: 'client',
+        searchValue: f.clientSearch,
+        searchPlaceholder: t('clients.searchPlaceholder'),
+        action: viewToggle,
+        children:
+          UI.filterSelect({
+            name: 'regime',
+            label: t('clients.regime'),
+            value: f.regime,
+            options: [{ value: 'todos', label: t('common.all') }].concat(
+              Query.REGIMES.map(function (r) { return { value: r, label: t('regimes.' + r + '.short') }; })
+            ),
+          }) +
+          UI.filterSelect({
+            name: 'active',
+            label: t('clients.situation'),
+            value: f.active,
+            options: [
+              { value: 'todos', label: t('common.all') },
+              { value: 'ativos', label: t('clients.activeOnly') },
+              { value: 'inativos', label: t('clients.inactiveOnly') },
+            ],
+          }),
+      });
+
+      let body;
+      if (rows.length === 0) {
+        body =
+          '<div class="surface-card rounded-2xl border">' +
+          UI.emptyState({
+            icon: 'building',
+            title: t('clients.emptyTitle'),
+            description: t('clients.emptyDesc'),
+            action:
+              '<button type="button" data-action="clear-filters" data-scope="clients" class="focus-ring rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' +
+              t('common.clearFilters') + '</button>',
+          }) +
+          '</div>';
+      } else if (view === 'grid') {
+        body =
+          '<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">' +
+          paged.map(function (client) {
+            const s = statsOf(client.id);
+            return UI.clientCard(client, s.open, s.late);
+          }).join('') +
+          '</div>';
+      } else {
+        const trs = paged.map(function (client) {
+          const owner = Query.memberById(st.members, client.accountantId);
+          const s = statsOf(client.id);
+          const owing = Query.delinquencyOf(st.fees, client.id);
+          let month = '';
+          if (s.late > 0) month += UI.badge(UI.fmtNumber(s.late), 'error', { icon: 'alert-triangle' });
+          if (s.open > 0) month += UI.badge(UI.fmtNumber(s.open), 'warning', { icon: 'clock' });
+          if (s.open === 0 && s.late === 0) month += UI.badge(t('obligations.allDone'), 'success', { icon: 'check-circle' });
+
+          return '<tr class="border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+            '<td class="px-5 py-3">' +
+            '<a href="app-cliente.html?id=' + encodeURIComponent(client.slug) + '" class="block max-w-[18rem] min-w-0">' +
+            '<span class="block truncate font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' + esc(Query.clientLabel(client)) + '</span>' +
+            '<span class="block truncate text-xs text-muted">' + esc(client.name) + '</span></a>' +
+            (!client.active ? '<span class="mt-1 inline-block">' + UI.badge(t('clients.inactive'), 'gray') + '</span>' : '') +
+            '</td>' +
+            '<td class="px-5 py-3 whitespace-nowrap text-muted">' + esc(client.cnpj) + '</td>' +
+            '<td class="px-5 py-3">' + UI.regimePill(client.regime) + '</td>' +
+            '<td class="px-5 py-3"><span class="flex items-center gap-2">' +
+            UI.avatar(owner && owner.avatar, owner && owner.name, 'xs') +
+            '<span class="max-w-[9rem] truncate text-xs text-muted">' + esc((owner && owner.name) || '—') + '</span></span></td>' +
+            '<td class="px-5 py-3 text-right whitespace-nowrap">' +
+            '<span class="font-medium text-heading">' + esc(UI.fmt(client.fee)) + '</span>' +
+            (owing.months > 0
+              ? '<span class="mt-1 block text-[11px] text-error-500">' + t('fees.delinquentMonths', { count: owing.months }) + '</span>'
+              : '') +
+            '</td>' +
+            '<td class="px-5 py-3"><span class="flex flex-wrap gap-1.5">' + month + '</span></td></tr>';
+        }).join('');
+
+        body =
+          '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+          '<div class="overflow-x-auto"><table class="w-full min-w-[56rem] text-left text-sm">' +
+          '<thead><tr class="border-b border-themed">' +
+          '<th class="px-5 py-3 font-medium text-muted">' + t('clients.company') + '</th>' +
+          '<th class="px-5 py-3 font-medium text-muted">' + t('clients.cnpj') + '</th>' +
+          '<th class="px-5 py-3 font-medium text-muted">' + t('clients.regime') + '</th>' +
+          '<th class="px-5 py-3 font-medium text-muted">' + t('clients.accountant') + '</th>' +
+          '<th class="px-5 py-3 text-right font-medium text-muted">' + t('fees.monthly') + '</th>' +
+          '<th class="px-5 py-3 font-medium text-muted">' + t('clients.month') + '</th>' +
+          '</tr></thead><tbody>' + trs + '</tbody></table></div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-3 border-t border-themed px-5 py-3 text-xs text-muted">' +
+          '<span>' + t('clients.showing', { count: rows.length }) + '</span>' +
+          '<span>' + esc(UI.fmtCompetence(competence)) + '</span></div></div>';
+      }
+
+      const pager = rows.length > PAGE_SIZE ? '<div class="mt-6">' + UI.pagination(current, totalPages) + '</div>' : '';
+
+      const el = document.getElementById('page');
+      el.innerHTML = header + filters + body + pager;
+
+      el.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          view = btn.getAttribute('data-view');
+          window.renderPage();
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

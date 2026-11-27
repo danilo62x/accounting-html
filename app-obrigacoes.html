@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Obrigações — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let view = 'list';
+    let monthOffset = 0;
+
+    window.onFiltersChange = function () {
+      monthOffset = 0;
+    };
+
+    function monthKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function intlLocale() {
+      const l = UI.lang();
+      return l === 'pt-BR' ? 'pt-BR' : l === 'es' ? 'es-ES' : 'en-US';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('obligations.title'));
+
+      const st = AC.get();
+      const f = Filters.get();
+      const competence = f.competence;
+      const monthRows = Query.byCompetence(st.obligations, competence);
+
+      const term = String(f.obligationSearch || '').trim().toLowerCase();
+      const rows = monthRows
+        .filter(function (o) {
+          if (f.obligationStatus !== 'todas' && Query.obligationStatus(o) !== f.obligationStatus) return false;
+          if (f.obligationOwner !== 'todos' && o.ownerId !== f.obligationOwner) return false;
+          if (term) {
+            const client = Query.clientById(st.clients, o.clientId);
+            const haystack = (o.code + ' ' + t(o.name) + ' ' + (client ? Query.clientLabel(client) : '')).toLowerCase();
+            if (haystack.indexOf(term) < 0) return false;
+          }
+          return true;
+        })
+        .sort(function (a, b) { return a.legalDueAt < b.legalDueAt ? -1 : 1; });
+
+      const header = UI.pageHeader({
+        title: t('obligations.title'),
+        subtitle: t('obligations.subtitle', { competence: UI.fmtCompetence(competence) }),
+        action: UI.competencePicker('full'),
+      });
+
+      const viewToggle =
+        '<div class="flex items-center gap-2">' +
+        (Filters.obligationFilterCount() > 0 ? UI.clearFiltersButton('obligations') : '') +
+        '<div class="inline-flex rounded-lg border border-themed p-1">' +
+        ['list', 'calendar'].map(function (mode) {
+          return '<button type="button" data-view="' + mode + '" aria-pressed="' + (view === mode) + '" aria-label="' + esc(t('obligations.view.' + mode)) + '" ' +
+            'class="flex h-8 w-8 items-center justify-center rounded-md transition ' +
+            (view === mode ? 'bg-brand-500 text-white' : 'text-muted hover:text-heading') + '">' +
+            icon(mode === 'list' ? 'list' : 'calendar', { size: 16 }) + '</button>';
+        }).join('') +
+        '</div></div>';
+
+      const filters = UI.filterBar({
+        search: 'obligation',
+        searchValue: f.obligationSearch,
+        searchPlaceholder: t('obligations.searchPlaceholder'),
+        action: viewToggle,
+        children:
+          UI.filterSelect({
+            name: 'obligationStatus',
+            label: t('common.status'),
+            value: f.obligationStatus,
+            options: [{ value: 'todas', label: t('common.all') }].concat(
+              Query.OBLIGATION_STATUSES.map(function (s) { return { value: s, label: t('obligationStatuses.' + s) }; })
+            ),
+          }) +
+          UI.filterSelect({
+            name: 'obligationOwner',
+            label: t('obligations.owner'),
+            value: f.obligationOwner,
+            options: [{ value: 'todos', label: t('common.all') }].concat(
+              st.members.map(function (m) { return { value: m.id, label: m.name }; })
+            ),
+          }),
+      });
+
+      const legend = '<div class="mb-5">' + UI.deadlineLegend() + '</div>';
+
+      let body;
+      if (view === 'list') {
+        body =
+          '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+          UI.obligationTable({
+            obligations: rows,
+            clients: st.clients,
+            members: st.members,
+            canClose: true,
+            canReopen: true,
+            emptyTitle: t('obligations.emptyTitle'),
+            emptyDesc: t('obligations.emptyDesc'),
+          }) +
+          '</div>';
+      } else {
+        // O calendário abre no mês do primeiro prazo da lista — o prazo legal
+        // cai no mês seguinte à competência (ou dois meses depois, na EFD).
+        const first = rows[0] || monthRows[0];
+        const d = first ? new Date(first.legalDueAt) : new Date();
+        const baseMonth = new Date(d.getFullYear(), d.getMonth() + monthOffset, 1);
+
+        const year = baseMonth.getFullYear();
+        const month = baseMonth.getMonth();
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < firstWeekday; i++) cells.push({ day: null, rows: [] });
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+          cells.push({
+            day: day,
+            rows: rows.filter(function (o) { return o.legalDueAt.slice(0, 10) === key; }),
+          });
+        }
+
+        const outsideMonth = rows.filter(function (o) { return monthKey(new Date(o.legalDueAt)) !== monthKey(baseMonth); });
+
+        const weekdayFmt = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short' });
+        const weekdays = [];
+        for (let i = 0; i < 7; i++) weekdays.push(weekdayFmt.format(new Date(2024, 8, 1 + i)));
+
+        const monthLabel = new Intl.DateTimeFormat(intlLocale(), { month: 'long', year: 'numeric' }).format(baseMonth);
+
+        const grid =
+          weekdays.map(function (label) {
+            return '<div class="pb-1 text-center text-xs font-medium text-muted capitalize">' + esc(label) + '</div>';
+          }).join('') +
+          cells.map(function (cell) {
+            if (cell.day === null) return '<div class="min-h-24 min-w-0 rounded-lg border border-transparent p-2"></div>';
+            const list = cell.rows.slice(0, 3).map(function (o) {
+              const client = Query.clientById(st.clients, o.clientId);
+              const level = Query.isOpen(o) ? Query.deadlineLevel(Query.daysUntil(o.legalDueAt)) : 'no-prazo';
+              return '<li><button type="button" data-action="obligation-close" data-obligation="' + o.id + '" ' +
+                'class="flex w-full min-w-0 items-center gap-1.5 rounded px-1 py-0.5 text-left text-[11px] text-body transition hover:bg-gray-100 dark:hover:bg-gray-800">' +
+                '<span class="h-1.5 w-1.5 shrink-0 rounded-full ' + UI.DEADLINE_DOT[level] + '"></span>' +
+                '<span class="min-w-0 truncate">' + esc(o.code + ' · ' + (client ? Query.clientLabel(client) : '')) + '</span></button></li>';
+            }).join('');
+            const more = cell.rows.length > 3
+              ? '<li class="px-1 text-[11px] text-muted">' + t('obligations.more', { count: cell.rows.length - 3 }) + '</li>'
+              : '';
+            return '<div class="min-h-24 min-w-0 rounded-lg border border-themed p-2">' +
+              '<p class="text-xs font-medium text-muted">' + cell.day + '</p>' +
+              '<ul class="mt-1 space-y-1">' + list + more + '</ul></div>';
+          }).join('');
+
+        const footer = outsideMonth.length > 0
+          ? '<footer class="border-t border-themed px-5 py-3">' +
+            '<p class="text-xs text-muted">' + t('obligations.outsideMonth', { count: outsideMonth.length }) + '</p>' +
+            '<ul class="mt-2 flex flex-wrap gap-2">' +
+            outsideMonth.slice(0, 8).map(function (o) {
+              return '<li><button type="button" data-action="obligation-close" data-obligation="' + o.id + '" ' +
+                'class="inline-flex items-center gap-2 rounded-lg border border-themed px-2.5 py-1 text-xs text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+                esc(o.code) + UI.obligationPill(Query.obligationStatus(o)) + '</button></li>';
+            }).join('') +
+            '</ul></footer>'
+          : '';
+
+        body =
+          '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+          '<header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4">' +
+          '<button type="button" data-month="-1" aria-label="' + esc(t('common.previous')) + '" class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted transition hover:text-heading">' +
+          icon('chevron-left', { size: 16 }) + '</button>' +
+          // `capitalize` deixaria "Agosto De 2026": só a primeira letra sobe.
+          '<h2 class="min-w-0 truncate text-base font-semibold text-heading first-letter:uppercase">' + esc(monthLabel) + '</h2>' +
+          '<button type="button" data-month="1" aria-label="' + esc(t('common.next')) + '" class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted transition hover:text-heading">' +
+          icon('chevron-right', { size: 16 }) + '</button></header>' +
+          '<div class="overflow-x-auto"><div class="min-w-[44rem] p-4"><div class="grid grid-cols-7 gap-2">' + grid + '</div></div></div>' +
+          (rows.length === 0
+            ? UI.emptyState({ icon: 'calendar-check', title: t('obligations.emptyTitle'), description: t('obligations.emptyDesc') })
+            : '') +
+          footer +
+          '</div>';
+      }
+
+      const showing = '<p class="mt-4 text-xs text-muted">' + t('obligations.showing', { count: rows.length }) + '</p>';
+
+      const el = document.getElementById('page');
+      el.innerHTML = header + filters + legend + body + showing;
+
+      el.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          view = btn.getAttribute('data-view');
+          monthOffset = 0;
+          window.renderPage();
+        });
+      });
+      el.querySelectorAll('[data-month]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          monthOffset += Number(btn.getAttribute('data-month'));
+          window.renderPage();
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,845 @@
+{
+  "brand": "Balanço",
+  "common": {
+    "all": "Todos",
+    "actions": "Acciones",
+    "cancel": "Cancelar",
+    "clearFilters": "Limpiar filtros",
+    "client": "Cliente",
+    "competence": "Período",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "error": "Algo salió mal",
+    "guest": "Invitado",
+    "next": "Siguiente",
+    "noResults": "Sin resultados",
+    "previous": "Anterior",
+    "save": "Guardar",
+    "search": "Buscar",
+    "status": "Situación",
+    "theme": "Tema",
+    "viewAll": "Ver todo"
+  },
+  "nav": {
+    "home": "Inicio",
+    "services": "Servicios",
+    "plans": "Planes",
+    "openCompany": "Abrir empresa",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "office": "Despacho",
+    "quote": "Pedir propuesta"
+  },
+  "appNav": {
+    "officeSection": "Despacho",
+    "routineSection": "Rutina del mes",
+    "financeSection": "Finanzas",
+    "settingsSection": "Ajustes",
+    "dashboard": "Vista general",
+    "clients": "Clientes",
+    "obligations": "Obligaciones",
+    "docs": "Documentos",
+    "taxes": "Impuestos",
+    "fees": "Honorarios",
+    "settings": "Configuración",
+    "logout": "Salir",
+    "collapse": "Contraer menú",
+    "toggleSidebar": "Abrir o cerrar el menú",
+    "notifications": "Notificaciones",
+    "viewSite": "Ver el sitio",
+    "alertTitle": "Plazos en riesgo",
+    "alertCount_one": "{{count}} obligación atrasada",
+    "alertCount_other": "{{count}} obligaciones atrasadas",
+    "alertEmpty": "Nada vence en los próximos días.",
+    "openAlerts": "Abrir obligaciones"
+  },
+  "regimes": {
+    "mei": {
+      "name": "MEI (microemprendedor)",
+      "short": "MEI",
+      "desc": "Facturación hasta 81 mil BRL al año y un solo titular."
+    },
+    "simples": {
+      "name": "Simples Nacional",
+      "short": "Simples",
+      "desc": "Tributos unificados en una sola guía, con tasa por franja."
+    },
+    "presumido": {
+      "name": "Beneficio presunto",
+      "short": "Presunto",
+      "desc": "Base de cálculo presunta sobre los ingresos, liquidación trimestral."
+    },
+    "real": {
+      "name": "Beneficio real",
+      "short": "Real",
+      "desc": "Liquidación por el beneficio contable, con créditos y contabilidad completa."
+    }
+  },
+  "obligationStatuses": {
+    "pendente": "Pendiente",
+    "atrasada": "Atrasada",
+    "entregue": "Presentada",
+    "prorrogada": "Prorrogada",
+    "sem-movimento": "Sin movimiento"
+  },
+  "docStatuses": {
+    "aguardando": "Esperando",
+    "recebido": "Recibido",
+    "aceito": "Aceptado",
+    "recusado": "Rechazado"
+  },
+  "docKinds": {
+    "nota": "Factura",
+    "extrato": "Extracto",
+    "folha": "Nómina",
+    "contrato": "Contrato",
+    "outro": "Otro"
+  },
+  "feeStatuses": {
+    "em-dia": "Al día",
+    "em-aberto": "Pendiente",
+    "inadimplente": "Moroso"
+  },
+  "deadlineLevels": {
+    "vencida": "Vencida",
+    "hoje": "Vence hoy",
+    "tres-dias": "En 3 días",
+    "sete-dias": "En 7 días",
+    "no-prazo": "En plazo"
+  },
+  "deadline": {
+    "today": "Vence hoy",
+    "inDays_one": "En {{count}} día",
+    "inDays_other": "En {{count}} días",
+    "late_one": "{{count}} día de retraso",
+    "late_other": "{{count}} días de retraso"
+  },
+  "memberRoles": {
+    "socio": "Socio",
+    "contador": "Contador",
+    "assistente": "Asistente"
+  },
+  "taxKinds": {
+    "das": {
+      "short": "DAS",
+      "name": "Documento de recaudación del Simples"
+    },
+    "irpj": {
+      "short": "IRPJ",
+      "name": "Impuesto sobre la renta de sociedades"
+    },
+    "csll": {
+      "short": "CSLL",
+      "name": "Contribución social sobre el beneficio neto"
+    },
+    "pis": {
+      "short": "PIS",
+      "name": "Contribución de integración social"
+    },
+    "cofins": {
+      "short": "COFINS",
+      "name": "Contribución para la seguridad social"
+    },
+    "iss": {
+      "short": "ISS",
+      "name": "Impuesto municipal sobre servicios"
+    },
+    "icms": {
+      "short": "ICMS",
+      "name": "Impuesto estatal sobre mercancías y servicios"
+    }
+  },
+  "obligationNames": {
+    "das-mei": "Guía mensual del MEI",
+    "pgdas-d": "Declaración mensual del Simples Nacional",
+    "dctfweb": "Declaración de débitos y créditos tributarios federales",
+    "esocial": "Eventos de nómina en eSocial",
+    "efd-reinf": "Registro de retenciones y otra información",
+    "efd-contribuicoes": "Registro de PIS y COFINS",
+    "efd-icms-ipi": "Registro fiscal de ICMS e IPI",
+    "gia": "Guía de información y liquidación del ICMS",
+    "dms-iss": "Declaración mensual de servicios",
+    "fgts-digital": "Ingreso del fondo de garantía"
+  },
+  "obligationNotes": {
+    "prorrogada": "Plazo prorrogado por instrucción normativa.",
+    "sem-movimento": "Período cerrado sin movimiento."
+  },
+  "docTitles": {
+    "notas-saida": "Facturas de venta",
+    "notas-entrada": "Facturas de compra",
+    "notas-servico": "Facturas de servicios",
+    "extrato-bancario": "Extracto bancario",
+    "extrato-cartao": "Extracto de tarjeta",
+    "folha-pagamento": "Nómina",
+    "ponto-eletronico": "Registro de jornada",
+    "contrato-social": "Escritura de constitución",
+    "contrato-locacao": "Contrato de alquiler",
+    "comprovante-pagamento": "Comprobantes de pago",
+    "inventario-estoque": "Inventario de existencias"
+  },
+  "rejectReasons": {
+    "ilegivel": "Archivo ilegible",
+    "competencia-errada": "Período equivocado",
+    "incompleto": "Documento incompleto",
+    "duplicado": "Documento duplicado",
+    "sem-assinatura": "Sin firma"
+  },
+  "activities": {
+    "atelie-costura": "Confección a medida",
+    "alimentacao-marmitas": "Preparación de comidas",
+    "salao-beleza": "Salón de belleza",
+    "manutencao-predial": "Mantenimiento de edificios",
+    "fotografia": "Servicios de fotografía",
+    "comercio-hortifruti": "Comercio de frutas y verduras",
+    "desenvolvimento-software": "Desarrollo de software",
+    "comercio-moveis": "Comercio de muebles",
+    "panificadora": "Panadería y pastelería",
+    "clinica-medica": "Clínica médica",
+    "transporte-cargas": "Transporte de carga por carretera",
+    "oficina-mecanica": "Mantenimiento de vehículos",
+    "editora-livros": "Edición de libros",
+    "academia": "Actividades de acondicionamiento físico",
+    "construcao-civil": "Construcción de edificios",
+    "distribuicao-bebidas": "Distribución de bebidas",
+    "consultoria-empresarial": "Consultoría de gestión",
+    "frigorifico": "Procesamiento de carnes",
+    "hotelaria": "Hostelería",
+    "agropecuaria": "Producción agropecuaria",
+    "metalurgia": "Metalurgia y mecanizado",
+    "rede-farmacias": "Comercio minorista de medicamentos",
+    "textil": "Fabricación de tejidos",
+    "distribuicao-combustiveis": "Distribución de combustibles"
+  },
+  "officeErrors": {
+    "notFound": "Registro no encontrado.",
+    "reasonRequired": "Indique el motivo del rechazo.",
+    "alreadyClosed": "Este registro ya está cerrado.",
+    "invalidAmount": "Indique un importe válido y distinto del actual.",
+    "invalidDate": "La nueva fecha debe ser posterior al plazo actual."
+  },
+  "validation": {
+    "required": "Campo obligatorio",
+    "email": "Correo inválido",
+    "min_one": "Mínimo {{count}} carácter",
+    "min_other": "Mínimo {{count}} caracteres",
+    "accept": "Debe aceptar para continuar"
+  },
+  "cookie": {
+    "title": "Este sitio usa cookies",
+    "desc": "Solo guardamos lo necesario para recordar tema, idioma y sesión.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "landing": {
+    "footer": {
+      "tagline": "Despacho contable con el plazo legal en pantalla, el documento en la cola y el impuesto liquidado en el período correcto.",
+      "rights": "Todos los derechos reservados.",
+      "privacy": "Privacidad"
+    }
+  },
+  "auth": {
+    "loginTitle": "Entrar al despacho",
+    "loginSubtitle": "Accede a la cartera, los plazos y la cola de documentos.",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando...",
+    "loginError": "No se pudo entrar. Revise los datos.",
+    "loginSuccess": "Bienvenido de nuevo!",
+    "email": "Correo",
+    "password": "Contraseña",
+    "remember": "Mantener sesión",
+    "forgot": "Olvidé la contraseña",
+    "noAccount": "¿Todavía no tiene cuenta?",
+    "hasAccount": "¿Ya tiene cuenta?",
+    "loginLink": "Entrar",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Registre el despacho y traiga su cartera a Balanço.",
+    "registerCta": "Crear cuenta",
+    "registerSuccess": "Cuenta creada!",
+    "name": "Nombre",
+    "organization": "Despacho",
+    "terms": "He leído y acepto los términos de uso",
+    "demoTitle": "Cuenta de demostración",
+    "demoHint": "Cualquier correo y contraseña también funcionan."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La dirección cambió o nunca existió. Vuelva a un camino conocido.",
+    "back": "Volver al despacho",
+    "home": "Ir al inicio",
+    "services": "Ver servicios"
+  },
+  "home": {
+    "hero": {
+      "badge": "Contabilidad con plazos a la vista",
+      "title": "El plazo legal deja de ser una sorpresa",
+      "subtitle": "Cartera de clientes, calendario de obligaciones, cola de documentos y liquidación de impuestos en un solo lugar, período a período.",
+      "plans": "Ver planes",
+      "open": "Abrir empresa",
+      "noSetup": "Sin tasa de migración",
+      "lgpd": "Datos tratados conforme a la ley de privacidad",
+      "rateLabel": "Entregas del período",
+      "rateHint": "Cierre de {{competence}}"
+    },
+    "numbers": {
+      "clients": "Clientes activos",
+      "obligations": "Obligaciones registradas",
+      "recurring": "Honorarios recurrentes",
+      "rate": "Entregas en plazo"
+    },
+    "sizes": {
+      "eyebrow": "Por tamaño",
+      "title": "Cada tamaño tiene una rutina distinta",
+      "subtitle": "El paquete de obligaciones, la liquidación y el volumen de documentos cambian conforme crece la empresa.",
+      "count_one": "{{count}} cliente en la cartera",
+      "count_other": "{{count}} clientes en la cartera",
+      "mei": {
+        "title": "Microemprendedor",
+        "desc": "Una guía al mes, declaración anual y sin complicaciones de nómina."
+      },
+      "pequena": {
+        "title": "Pequeña empresa",
+        "desc": "Simples Nacional, nómina reducida y facturas todos los días."
+      },
+      "media": {
+        "title": "Empresa mediana",
+        "desc": "Beneficio presunto, contabilidad fiscal y liquidación trimestral."
+      },
+      "grande": {
+        "title": "Gran empresa",
+        "desc": "Beneficio real, créditos, bloques del SPED y cierre mensual."
+      }
+    },
+    "services": {
+      "eyebrow": "Lo que hacemos",
+      "title": "Cinco frentes, un solo responsable",
+      "all": "Ver todos los servicios"
+    },
+    "plans": {
+      "eyebrow": "Planes",
+      "title": "Precio por régimen tributario",
+      "subtitle": "El honorario sigue la complejidad de la liquidación, no el humor del mercado."
+    },
+    "switch": {
+      "eyebrow": "Cómo es el cambio",
+      "title": "Cambiar de contador lleva cuatro pasos",
+      "subtitle": "Sirve tanto si abre la empresa ahora como si ya tiene despacho.",
+      "openCta": "Simular apertura",
+      "migrateCta": "Migrar mi despacho",
+      "proposta": {
+        "title": "Propuesta",
+        "desc": "Revisamos el régimen, el volumen de facturas y la nómina antes de cotizar."
+      },
+      "procuracao": {
+        "title": "Poder notarial",
+        "desc": "Firmada en minutos, da acceso a los portales y al historial fiscal."
+      },
+      "transicao": {
+        "title": "Transición",
+        "desc": "Recogemos balances, pendientes y aplazamientos del despacho anterior."
+      },
+      "operacao": {
+        "title": "Operación",
+        "desc": "El primer período ya entra en el calendario con responsable asignado."
+      }
+    },
+    "testimonials": {
+      "eyebrow": "Quién ya cambió",
+      "title": "Lo que cuentan los clientes",
+      "nortec": "Antes me enteraba del plazo el mismo día. Hoy el sistema avisa una semana antes y el documento ya está aceptado.",
+      "pilar-sul": "La liquidación viene desglosada por tributo, con base y tasa. Puedo revisarla sin llamar a nadie.",
+      "vida-plena": "Envié el extracto equivocado y el rechazo vino con el motivo escrito. Lo reenvié el mismo día."
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "troca": {
+        "q": "¿Cambiar de despacho da trabajo?",
+        "a": "El poder electrónico resuelve el acceso y nosotros recogemos los archivos del despacho anterior."
+      },
+      "prazo": {
+        "q": "¿Cómo sigo los plazos?",
+        "a": "Cada obligación muestra el plazo legal y los días restantes, con aviso cuando vence hoy o ya venció."
+      },
+      "documentos": {
+        "q": "¿Qué debo enviar cada mes?",
+        "a": "Facturas de compra y venta, extractos bancarios y la nómina. La cola muestra lo que falta y lo aceptado."
+      },
+      "regime": {
+        "q": "¿Revisan el régimen tributario?",
+        "a": "Sí, una vez al año y siempre que la facturación cambia de franja. La simulación usa sus propias cifras."
+      },
+      "multa": {
+        "q": "¿Y si la entrega se atrasa?",
+        "a": "La obligación se marca como atrasada en cuanto pasa el plazo, y el responsable recibe la alerta."
+      },
+      "suporte": {
+        "q": "¿Quién atiende mi solicitud?",
+        "a": "Cada empresa tiene un contador responsable designado, y su asistente sigue la rutina del mes."
+      }
+    },
+    "cta": {
+      "title": "¿Quiere una propuesta con sus números?",
+      "desc": "Cuéntenos el régimen, la facturación y el tamaño de la nómina. Respondemos en un día hábil.",
+      "action": "Pedir propuesta"
+    }
+  },
+  "services": {
+    "eyebrow": "Servicios",
+    "title": "Lo que entrega el despacho",
+    "subtitle": "Cinco frentes con entregables definidos y plazo acordado en días hábiles.",
+    "deliverables": "Entregables",
+    "sla_one": "{{count}} día hábil",
+    "sla_other": "{{count}} días hábiles",
+    "ctaTitle": "¿Necesita todo esto junto?",
+    "ctaDesc": "Los planes por régimen ya incluyen el paquete completo de obligaciones.",
+    "seePlans": "Ver planes",
+    "talkToUs": "Hablar con el despacho",
+    "contabil": {
+      "title": "Contabilidad",
+      "desc": "Contabilidad, balances y estados listos para el banco y los socios.",
+      "items": {
+        "a": "Balance mensual conciliado",
+        "b": "Balance y cuenta de resultados del ejercicio",
+        "c": "Contabilidad digital"
+      }
+    },
+    "fiscal": {
+      "title": "Fiscal",
+      "desc": "Liquidación de tributos, guías emitidas y obligaciones accesorias entregadas.",
+      "items": {
+        "a": "Liquidación por tributo con base y tasa",
+        "b": "Guías emitidas antes del vencimiento",
+        "c": "Contabilidad fiscal y declaraciones mensuales"
+      }
+    },
+    "folha": {
+      "title": "Nómina",
+      "desc": "Altas, vacaciones, bajas y eventos periódicos enviados a tiempo.",
+      "items": {
+        "a": "Nómina cerrada hasta el quinto día hábil",
+        "b": "Eventos de alta y baja",
+        "c": "Ingresos del fondo de garantía y de la seguridad social"
+      }
+    },
+    "societario": {
+      "title": "Societario",
+      "desc": "Constitución, modificaciones, licencias y cierre.",
+      "items": {
+        "a": "Constitución con CIF y licencia",
+        "b": "Cambio de socios y capital social",
+        "c": "Baja y disolución de la empresa"
+      }
+    },
+    "consultoria": {
+      "title": "Consultoría",
+      "desc": "Revisión de régimen, planificación tributaria y lectura de indicadores.",
+      "items": {
+        "a": "Comparativa entre regímenes con sus cifras",
+        "b": "Revisión de créditos y retenciones",
+        "c": "Reunión mensual de indicadores"
+      }
+    }
+  },
+  "plans": {
+    "eyebrow": "Planes",
+    "title": "Planes por régimen tributario",
+    "subtitle": "Elija por franja de facturación: el plan sugerido cambia con el importe.",
+    "revenueLabel": "Facturación mensual",
+    "suggested": "Plan sugerido",
+    "forYou": "Para usted",
+    "popular": "Más contratado",
+    "perMonth": "al mes",
+    "hire": "Contratar",
+    "compare": "Comparar",
+    "compareTitle": "Comparativa entre planes",
+    "item": "Concepto",
+    "rows": {
+      "revenueCap": "Facturación mensual cubierta",
+      "employees": "Empleados en nómina",
+      "documents": "Documentos por mes"
+    },
+    "compareFeatures": {
+      "a": "Obligaciones mensuales entregadas",
+      "b": "Cola de documentos",
+      "c": "Liquidación de tributos",
+      "d": "Contador responsable designado",
+      "e": "Nómina completa",
+      "f": "Contabilidad fiscal digital",
+      "g": "Consultoría y planificación tributaria"
+    },
+    "features": {
+      "mei": {
+        "a": "Guía mensual emitida",
+        "b": "Declaración anual incluida",
+        "c": "Cola de documentos",
+        "d": "Soporte por mensaje"
+      },
+      "simples": {
+        "a": "Declaración mensual del Simples",
+        "b": "Nómina hasta diez empleados",
+        "c": "Balance mensual",
+        "d": "Contador responsable designado",
+        "e": "Revisión anual del régimen"
+      },
+      "presumido": {
+        "a": "Liquidación trimestral completa",
+        "b": "Contabilidad fiscal digital",
+        "c": "Nómina hasta cuarenta empleados",
+        "d": "Conciliación bancaria mensual",
+        "e": "Estados para el banco",
+        "f": "Reunión trimestral de indicadores"
+      },
+      "real": {
+        "a": "Liquidación mensual con créditos",
+        "b": "Bloques completos de la contabilidad digital",
+        "c": "Nómina hasta doscientos empleados",
+        "d": "Control de existencias e inventario",
+        "e": "Consolidación de sucursales",
+        "f": "Planificación tributaria anual",
+        "g": "Contador dedicado y reunión mensual"
+      }
+    }
+  },
+  "open": {
+    "eyebrow": "Apertura de empresa",
+    "title": "Simule la apertura en tres pasos",
+    "subtitle": "Actividad, número de socios y régimen definen el coste de las tasas y el plazo hasta el CIF activo.",
+    "steps": {
+      "activity": {
+        "title": "Actividad",
+        "hint": "Qué hará la empresa",
+        "desc": "La actividad define licencias, permisos y el tiempo de análisis."
+      },
+      "partners": {
+        "title": "Socios",
+        "hint": "Cuántas personas en la escritura",
+        "desc": "Cada socio adicional suma legitimación de firma y análisis en el registro."
+      },
+      "regime": {
+        "title": "Régimen",
+        "hint": "Cómo pagará impuestos la empresa",
+        "desc": "El régimen cambia el honorario mensual y el paquete de obligaciones."
+      }
+    },
+    "activities": {
+      "comercio": {
+        "name": "Comercio",
+        "desc": "Venta de mercancías con registro estatal."
+      },
+      "servicos": {
+        "name": "Servicios",
+        "desc": "Prestación de servicios con factura municipal."
+      },
+      "industria": {
+        "name": "Industria",
+        "desc": "Transformación de materia prima, con licencia ambiental."
+      },
+      "tecnologia": {
+        "name": "Tecnología",
+        "desc": "Software y servicios digitales, apertura rápida."
+      },
+      "saude": {
+        "name": "Salud",
+        "desc": "Depende de licencia sanitaria y registro profesional."
+      },
+      "alimentacao": {
+        "name": "Alimentación",
+        "desc": "Licencia sanitaria, inspección y permiso de bomberos."
+      }
+    },
+    "partnerCost": "Cada socio adicional suma {{value}} en tasas.",
+    "partnersCount_one": "{{count}} socio",
+    "partnersCount_other": "{{count}} socios",
+    "noMei": "Esta actividad no admite MEI.",
+    "estimateTitle": "Estimación",
+    "estimateHint": "Valores de referencia para São Paulo, sin costes notariales fuera de lo habitual.",
+    "estimateFees": "Tasas de apertura",
+    "estimateDays": "Plazo estimado",
+    "estimateMonthly": "Honorario mensual",
+    "days_one": "{{count}} día hábil",
+    "days_other": "{{count}} días hábiles",
+    "leadTitle": "Recibir la propuesta",
+    "leadDesc": "Enviamos el desglose de tasas y el paso a paso por escrito.",
+    "leadName": "Nombre",
+    "leadEmail": "Correo",
+    "leadPhone": "Teléfono",
+    "leadCta": "Quiero la propuesta",
+    "leadSuccess": "Recibimos su solicitud. Respondemos en un día hábil."
+  },
+  "contact": {
+    "eyebrow": "Contacto",
+    "title": "Hable con el despacho",
+    "subtitle": "Cuéntenos el régimen y el volumen para que la propuesta salga bien.",
+    "success": "Mensaje enviado. ¡Gracias!",
+    "demoTitle": "¿Prefiere verlo por dentro?",
+    "demoDesc": "El área del despacho está abierta con la cuenta de demostración de la pantalla de acceso.",
+    "channels": {
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección"
+    },
+    "form": {
+      "name": "Su nombre",
+      "company": "Razón social",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "regime": "Régimen tributario",
+      "regimeHint": "Si no lo sabe, elija la última opción.",
+      "regimePlaceholder": "Seleccione",
+      "regimeUnknown": "Todavía no lo sé",
+      "message": "Mensaje",
+      "messagePlaceholder": "Cuéntenos qué hace la empresa y cuántas facturas emite al mes.",
+      "accept": "Autorizo el contacto sobre esta solicitud",
+      "submit": "Enviar mensaje"
+    }
+  },
+  "dashboard": {
+    "title": "Vista general",
+    "subtitle": "Período de {{competence}}",
+    "byStatus": "Obligaciones por situación",
+    "rate": "{{value}} completado",
+    "dueToday": "Lo que vence hoy",
+    "nothingToday": "Nada vence hoy",
+    "nothingTodayDesc": "Los próximos plazos aparecen aquí cuando entren en la semana.",
+    "recentDocs": "Últimos documentos",
+    "lateTitle": "Atrasadas",
+    "noLate": "Ninguna obligación atrasada en este período.",
+    "noObligations": "Ninguna obligación en este período.",
+    "taxTotal": "Impuesto liquidado",
+    "taxHint": "Suma de los tributos de {{competence}}",
+    "openTaxes": "Abrir liquidación",
+    "kpi": {
+      "clients": "Clientes activos",
+      "clientsHint_one": "{{count}} cliente en la cartera",
+      "clientsHint_other": "{{count}} clientes en la cartera",
+      "dueIn7": "Vencen en 7 días",
+      "lateHint_one": "{{count}} ya atrasada",
+      "lateHint_other": "{{count}} ya atrasadas",
+      "pendingDocs": "Documentos pendientes",
+      "docsHint": "Esperando envío o revisión",
+      "feesOutstanding": "Honorarios pendientes",
+      "delinquentHint_one": "{{count}} cliente moroso",
+      "delinquentHint_other": "{{count}} clientes morosos"
+    }
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle_one": "{{count}} empresa en la cartera",
+    "subtitle_other": "{{count}} empresas en la cartera",
+    "searchPlaceholder": "Razón social, nombre comercial, CIF o ciudad",
+    "company": "Empresa",
+    "cnpj": "CIF",
+    "regime": "Régimen",
+    "situation": "Situación",
+    "accountant": "Responsable",
+    "month": "En el período",
+    "activeOnly": "Activo",
+    "inactiveOnly": "Inactivos",
+    "inactive": "Inactivo",
+    "legalName": "Razón social",
+    "tradeName": "Nombre comercial",
+    "activity": "Actividad principal",
+    "openedAt": "Constitución",
+    "city": "Ciudad",
+    "partners": "Accionariado",
+    "showing_one": "{{count}} empresa listada",
+    "showing_other": "{{count}} empresas listadas",
+    "emptyTitle": "Ninguna empresa encontrada",
+    "emptyDesc": "Ajuste la búsqueda o limpie los filtros para ver toda la cartera.",
+    "notFound": "Cliente no encontrado",
+    "notFoundDesc": "Esta dirección apunta a una empresa que ya no está en la cartera.",
+    "backToList": "Volver a la cartera",
+    "view": {
+      "table": "Ver en tabla",
+      "grid": "Ver en tarjetas"
+    },
+    "tabs": {
+      "registration": "Datos",
+      "obligations": "Obligaciones",
+      "docs": "Documentos",
+      "fees": "Honorarios",
+      "taxes": "Impuestos"
+    }
+  },
+  "obligations": {
+    "title": "Obligaciones",
+    "subtitle": "Plazos legales del período de {{competence}}",
+    "searchPlaceholder": "Sigla, nombre o cliente",
+    "obligation": "Obligación",
+    "legalDue": "Plazo legal",
+    "deadline": "Semáforo",
+    "owner": "Responsable",
+    "close": "Cerrar",
+    "closeTitle": "Cerrar la obligación",
+    "reopen": "Reabrir",
+    "protocol": "Número de recibo",
+    "protocolAuto": "Déjelo vacío para generarlo automáticamente",
+    "protocolHint": "El recibo queda guardado junto con la fecha de entrega.",
+    "newDue": "Nuevo plazo",
+    "extendHint": "La prórroga solo acepta una fecha posterior al plazo actual.",
+    "noMovementHint": "Sin movimiento cierra el período sin presentar importes, y es distinto de presentada.",
+    "allDone": "Todo al día",
+    "lateCount_one": "{{count}} atrasada",
+    "lateCount_other": "{{count}} atrasadas",
+    "openCount_one": "{{count}} abierta",
+    "openCount_other": "{{count}} abiertas",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más",
+    "outsideMonth_one": "{{count}} plazo cae fuera de este mes",
+    "outsideMonth_other": "{{count}} plazos caen fuera de este mes",
+    "showing_one": "{{count}} obligación listada",
+    "showing_other": "{{count}} obligaciones listadas",
+    "emptyTitle": "Ninguna obligación por aquí",
+    "emptyDesc": "Cambie el período o limpie los filtros para ver el resto.",
+    "deliveredToast": "{{code}} presentada con recibo guardado.",
+    "extendedToast": "Plazo de {{code}} prorrogado.",
+    "noMovementToast": "{{code}} cerrada sin movimiento.",
+    "reopenedToast": "{{code}} volvió a la cola.",
+    "view": {
+      "list": "Ver en lista",
+      "calendar": "Ver en calendario"
+    },
+    "modes": {
+      "entregar": "Presentar",
+      "prorrogar": "Prorrogar",
+      "sem-movimento": "Sin movimiento"
+    },
+    "confirm": {
+      "entregar": "Confirmar entrega",
+      "prorrogar": "Prorrogar plazo",
+      "sem-movimento": "Marcar sin movimiento"
+    }
+  },
+  "docs": {
+    "title": "Documentos",
+    "subtitle": "Cola del período de {{competence}}",
+    "searchPlaceholder": "Título, cliente o motivo",
+    "kind": "Tipo",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "request": "Solicitar de nuevo",
+    "markReceived": "Marcar recibido",
+    "rejectTitle": "Rechazar documento",
+    "rejectCta": "Rechazar y devolver",
+    "reasonLabel": "Motivo del rechazo",
+    "reasonRequired": "Escriba el motivo para poder rechazar.",
+    "otherReason": "Otro motivo",
+    "customReason": "Describa el motivo",
+    "rejectHint": "El documento vuelve a la cola como esperando, con el motivo a la vista: {{reason}}",
+    "rejectedBecause": "Rechazado: {{reason}}",
+    "pendingCount_one": "{{count}} documento pendiente",
+    "pendingCount_other": "{{count}} documentos pendientes",
+    "showing_one": "{{count}} documento listado",
+    "showing_other": "{{count}} documentos listados",
+    "emptyTitle": "Cola vacía",
+    "emptyDesc": "Cambie el período o el filtro para ver los documentos enviados.",
+    "acceptedToast": "Documento aceptado.",
+    "receivedToast": "Documento marcado como recibido.",
+    "rejectedToast": "Documento rechazado y devuelto a la cola.",
+    "requestedToast": "Recordatorio enviado al cliente."
+  },
+  "fees": {
+    "title": "Honorarios",
+    "subtitle": "Recurrencia de {{competence}}",
+    "monthly": "Honorario mensual",
+    "amount": "Importe",
+    "dueAt": "Vencimiento",
+    "dueDay": "Vence el día {{day}} de cada mes",
+    "billed": "Facturado en el período",
+    "received": "Recibido",
+    "outstanding": "Pendiente",
+    "pay": "Marcar pagado",
+    "reverse": "Revertir",
+    "adjust": "Reajustar",
+    "adjustTitle": "Reajustar honorario",
+    "adjustCta": "Aplicar reajuste",
+    "currentValue": "Importe actual",
+    "newValue": "Nuevo importe",
+    "variation": "Variación",
+    "delinquentClients": "Clientes morosos",
+    "delinquentHint": "Honorario vencido y sin pago",
+    "delinquencyTitle": "Morosidad",
+    "delinquencyHint": "Derivada de los honorarios vencidos sin pago.",
+    "noDelinquency": "Ningún cliente moroso.",
+    "delinquentMonths_one": "{{count}} mes pendiente",
+    "delinquentMonths_other": "{{count}} meses pendientes",
+    "delinquentSince_one": "{{count}} mes pendiente desde {{competence}}",
+    "delinquentSince_other": "{{count}} meses pendientes desde {{competence}}",
+    "emptyTitle": "Ningún honorario en este período",
+    "emptyDesc": "Cambie el período o el filtro de situación.",
+    "paidToast": "Honorario marcado como pagado.",
+    "reversedToast": "Pago revertido.",
+    "adjustedToast": "Reajuste aplicado con el importe anterior guardado."
+  },
+  "taxes": {
+    "title": "Impuestos",
+    "subtitle": "Liquidación del período de {{competence}}",
+    "kind": "Tributo",
+    "base": "Base imponible",
+    "rate": "Tasa",
+    "amount": "Importe",
+    "dueAt": "Vencimiento",
+    "guide": "Guía",
+    "generate": "Generar guía",
+    "generated": "Guía generada",
+    "pending": "Por generar",
+    "total": "Total",
+    "totalMonth": "Total liquidado",
+    "pendingGuides": "Guías por emitir",
+    "clientsCount": "Clientes en la liquidación",
+    "byKind": "Por tributo",
+    "clientTotal": "Total del cliente en {{competence}}",
+    "openClient": "Abrir ficha del cliente",
+    "totalHint_one": "Suma de {{count}} tributo liquidado",
+    "totalHint_other": "Suma de {{count}} tributos liquidados",
+    "taxCount_one": "{{count}} tributo",
+    "taxCount_other": "{{count}} tributos",
+    "footerHint_one": "{{count}} tributo listado, sumando {{value}}",
+    "footerHint_other": "{{count}} tributos listados, sumando {{value}}",
+    "emptyTitle": "Nada liquidado por aquí",
+    "emptyDesc": "Cambie el período o el filtro de tributo.",
+    "generatedToast": "Guía generada y marcada como pagada.",
+    "reopenedToast": "Guía devuelta para emisión."
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Perfil, despacho, equipo y preferencias.",
+    "name": "Nombre",
+    "email": "Correo",
+    "role": "Cargo",
+    "savedToast": "Cambios guardados.",
+    "appearance": "Apariencia",
+    "darkMode": "Modo oscuro",
+    "darkModeHint": "Vale para el sitio y para el área del despacho.",
+    "language": "Idioma",
+    "data": "Datos de demostración",
+    "dataHint": "El conjunto cubre los períodos de {{first}} a {{last}}.",
+    "reset": "Restaurar datos",
+    "resetToast": "Datos restaurados.",
+    "cookiesOpen": "Definir cookies",
+    "cookiesReview": "Revisar cookies",
+    "tabs": {
+      "profile": "Perfil",
+      "office": "Despacho",
+      "team": "Equipo",
+      "preferences": "Preferencias"
+    },
+    "office": {
+      "legalName": "Razón social",
+      "cnpj": "CIF",
+      "crc": "Registro profesional",
+      "phone": "Teléfono",
+      "email": "Correo",
+      "site": "Sitio web",
+      "address": "Dirección",
+      "city": "Ciudad"
+    },
+    "team": {
+      "title": "Equipo del despacho",
+      "count_one": "{{count}} persona",
+      "count_other": "{{count}} personas",
+      "removedToast": "Persona eliminada del equipo."
+    }
+  }
+}

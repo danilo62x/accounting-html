@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Visão geral — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+
+    window.onThemeChange = function () { window.renderPage(); };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('dashboard.title'));
+
+      charts.forEach(function (c) { try { c.destroy(); } catch (_) {} });
+      charts = [];
+
+      const st = AC.get();
+      const data = AC.dataset();
+      const competence = Filters.get().competence;
+
+      // Uma única leitura do relógio alimenta todos os números do painel.
+      const kpis = Query.officeKpis(data, competence);
+
+      const monthObligations = Query.byCompetence(st.obligations, competence);
+      const counts = Query.obligationCounts(monthObligations);
+      const today = Query.dueToday(monthObligations);
+      const soon = Query.dueWithin(monthObligations, 7).slice(0, 8);
+      const late = Query.lateObligations(monthObligations).slice(0, 5);
+      const monthDocs = Query.byCompetence(st.docs, competence);
+      const recentDocs = monthDocs.slice().sort(function (a, b) { return a.sentAt < b.sentAt ? 1 : -1; }).slice(0, 6);
+      const pending = Query.pendingDocs(monthDocs);
+      const owing = Query.delinquents(st.fees, st.clients);
+      const monthTaxes = Query.taxTotal(Query.byCompetence(st.taxes, competence));
+
+      const header = UI.pageHeader({
+        title: t('dashboard.title'),
+        subtitle: t('dashboard.subtitle', { competence: UI.fmtCompetence(competence) }),
+        action: UI.competencePicker('full'),
+      });
+
+      const kpiRow =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({
+          title: t('dashboard.kpi.clients'),
+          value: esc(UI.fmtNumber(kpis.activeClients)),
+          icon: 'building',
+          accent: 'brand',
+          hint: t('dashboard.kpi.clientsHint', { count: st.clients.length }),
+          href: 'app-clientes.html',
+        }) +
+        UI.kpiCard({
+          title: t('dashboard.kpi.dueIn7'),
+          value: esc(UI.fmtNumber(kpis.dueIn7)),
+          icon: 'calendar-check',
+          accent: kpis.lateCount > 0 ? 'error' : 'warning',
+          hint: t('dashboard.kpi.lateHint', { count: kpis.lateCount }),
+          href: 'app-obrigacoes.html',
+        }) +
+        UI.kpiCard({
+          title: t('dashboard.kpi.pendingDocs'),
+          value: esc(UI.fmtNumber(kpis.pendingDocs)),
+          icon: 'inbox',
+          accent: 'info',
+          hint: t('dashboard.kpi.docsHint'),
+          href: 'app-documentos.html',
+        }) +
+        UI.kpiCard({
+          title: t('dashboard.kpi.feesOutstanding'),
+          value: esc(UI.fmt(kpis.feesOutstanding)),
+          icon: 'banknote',
+          accent: owing.length > 0 ? 'error' : 'success',
+          hint: t('dashboard.kpi.delinquentHint', { count: owing.length }),
+          href: 'app-honorarios.html',
+        }) +
+        '</div>';
+
+      const hasCounts = counts.some(function (c) { return c.count > 0; });
+      const statusSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<header class="mb-2 flex items-center justify-between gap-3">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('dashboard.byStatus') + '</h2>' +
+        '<span class="text-xs text-muted">' + t('dashboard.rate', { value: UI.fmtPercent(kpis.deliveryRate, 0) }) + '</span></header>' +
+        (hasCounts
+          ? '<div data-status-chart></div>'
+          : UI.emptyState({ icon: 'pie-chart', title: t('dashboard.noObligations') })) +
+        '</section>';
+
+      const dueList = today.length > 0 ? today : soon;
+      const dueSection =
+        '<section class="surface-card min-w-0 rounded-2xl border shadow-theme-sm xl:col-span-2">' +
+        '<header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('dashboard.dueToday') + '</h2>' +
+        '<a href="app-obrigacoes.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+        t('common.viewAll') + icon('arrow-right', { size: 14 }) + '</a></header>' +
+        (dueList.length === 0
+          ? UI.emptyState({ icon: 'check-circle', title: t('dashboard.nothingToday'), description: t('dashboard.nothingTodayDesc') })
+          : '<ul class="divide-y divide-themed">' +
+            dueList.map(function (o) {
+              const client = Query.clientById(st.clients, o.clientId);
+              const deadline = Query.deadlineOf(o);
+              return '<li class="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">' +
+                '<div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + esc(o.code + ' · ' + t(o.name)) + '</p>' +
+                '<p class="mt-0.5 truncate text-xs text-muted">' + esc((client ? Query.clientLabel(client) : '—') + ' · ' + UI.fmtDate(o.legalDueAt)) + '</p></div>' +
+                (deadline ? '<span class="shrink-0">' + UI.deadlinePill(deadline) + '</span>' : '') +
+                '</li>';
+            }).join('') +
+            '</ul>') +
+        '</section>';
+
+      const docsSection =
+        '<section class="surface-card min-w-0 rounded-2xl border shadow-theme-sm xl:col-span-2">' +
+        '<header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('dashboard.recentDocs') + '</h2>' +
+        '<a href="app-documentos.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+        t('docs.pendingCount', { count: pending.length }) + icon('arrow-right', { size: 14 }) + '</a></header>' +
+        (recentDocs.length === 0
+          ? UI.emptyState({ icon: 'inbox', title: t('docs.emptyTitle'), description: t('docs.emptyDesc') })
+          : '<ul class="divide-y divide-themed">' +
+            recentDocs.map(function (doc) {
+              const client = Query.clientById(st.clients, doc.clientId);
+              return '<li class="flex items-center gap-3 px-5 py-3.5">' +
+                '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">' +
+                icon(UI.DOC_KIND_ICON[doc.kind], { size: 16 }) + '</span>' +
+                '<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + esc(t(doc.title)) + '</p>' +
+                '<p class="mt-0.5 truncate text-xs text-muted">' + esc((client ? Query.clientLabel(client) : '—') + ' · ' + UI.fmtDate(doc.sentAt)) + '</p></div>' +
+                '<span class="shrink-0">' + UI.docPill(Query.docDisplayStatus(doc)) + '</span></li>';
+            }).join('') +
+            '</ul>') +
+        '</section>';
+
+      const taxCard =
+        '<section class="surface-card rounded-2xl border p-5 shadow-theme-sm">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('dashboard.taxTotal') + '</h2>' +
+        '<p class="mt-3 text-title-sm font-bold break-words text-heading">' + esc(UI.fmt(monthTaxes)) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + t('dashboard.taxHint', { competence: UI.fmtCompetence(competence) }) + '</p>' +
+        '<a href="app-impostos.html" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+        t('dashboard.openTaxes') + icon('arrow-right', { size: 14 }) + '</a></section>';
+
+      const lateCard =
+        '<section class="surface-card rounded-2xl border shadow-theme-sm">' +
+        '<header class="border-b border-themed px-5 py-4"><h2 class="text-base font-semibold text-heading">' + t('dashboard.lateTitle') + '</h2></header>' +
+        (late.length === 0
+          ? '<p class="px-5 py-6 text-sm text-muted">' + t('dashboard.noLate') + '</p>'
+          : '<ul class="divide-y divide-themed">' +
+            late.map(function (o) {
+              const client = Query.clientById(st.clients, o.clientId);
+              const deadline = Query.deadlineOf(o);
+              return '<li class="flex items-center justify-between gap-3 px-5 py-3">' +
+                '<div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + esc(o.code) + '</p>' +
+                '<p class="truncate text-xs text-muted">' + esc(client ? Query.clientLabel(client) : '—') + '</p></div>' +
+                (deadline ? UI.deadlinePill(deadline) : '') + '</li>';
+            }).join('') +
+            '</ul>') +
+        '</section>';
+
+      document.getElementById('page').innerHTML =
+        header + kpiRow +
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' + statusSection + dueSection + '</div>' +
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' + docsSection +
+        '<div class="min-w-0 space-y-6">' + taxCard + lateCard + '</div></div>';
+
+      const chartEl = document.querySelector('[data-status-chart]');
+      if (chartEl) {
+        const instance = UI.statusChart(chartEl, counts);
+        if (instance) charts.push(instance);
+      }
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Impostos — Balanço</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/ac.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    let expanded = null;
+
+    window.onThemeChange = function () { window.renderPage(); };
+
+    function intlLocale() {
+      const l = UI.lang();
+      return l === 'pt-BR' ? 'pt-BR' : l === 'es' ? 'es-ES' : 'en-US';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('taxes.title'));
+
+      charts.forEach(function (c) { try { c.destroy(); } catch (_) {} });
+      charts = [];
+
+      const st = AC.get();
+      const f = Filters.get();
+      const competence = f.competence;
+      const monthTaxes = Query.byCompetence(st.taxes, competence);
+
+      const filtered = monthTaxes.filter(function (tax) {
+        if (f.taxKind !== 'todos' && tax.kind !== f.taxKind) return false;
+        if (f.taxStatus === 'pagos' && !tax.paid) return false;
+        if (f.taxStatus === 'abertos' && tax.paid) return false;
+        return true;
+      });
+
+      // Uma linha por cliente: o total é sempre a soma dos tributos da
+      // competência — `base * rate`, nunca um campo gravado.
+      const map = new Map();
+      filtered.forEach(function (tax) {
+        const list = map.get(tax.clientId) || [];
+        list.push(tax);
+        map.set(tax.clientId, list);
+      });
+      const perClient = Array.from(map.entries())
+        .map(function (entry) {
+          return { clientId: entry[0], rows: entry[1], total: Query.taxTotal(entry[1]) };
+        })
+        .sort(function (a, b) { return b.total - a.total; });
+
+      const byKind = Query.taxByKind(filtered);
+      const total = Query.taxTotal(filtered);
+      const pending = Query.taxTotal(Query.taxesPending(filtered));
+
+      const header = UI.pageHeader({
+        title: t('taxes.title'),
+        subtitle: t('taxes.subtitle', { competence: UI.fmtCompetence(competence) }),
+        action: UI.competencePicker('full'),
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        UI.kpiCard({ title: t('taxes.totalMonth'), value: esc(UI.fmt(total)), icon: 'landmark', accent: 'brand' }) +
+        UI.kpiCard({ title: t('taxes.pendingGuides'), value: esc(UI.fmt(pending)), icon: 'printer', accent: 'warning' }) +
+        UI.kpiCard({ title: t('taxes.clientsCount'), value: String(perClient.length), icon: 'building', accent: 'info' }) +
+        '</div>';
+
+      const chartSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5 shadow-theme-sm md:p-6">' +
+        '<h2 class="text-base font-semibold text-heading">' + t('taxes.byKind') + '</h2>' +
+        (byKind.length === 0
+          ? UI.emptyState({ icon: 'pie-chart', title: t('taxes.emptyTitle') })
+          : '<div data-kind-chart></div>') +
+        '</section>';
+
+      const filters = UI.filterBar({
+        children:
+          UI.filterSelect({
+            name: 'taxKind',
+            label: t('taxes.kind'),
+            value: f.taxKind,
+            options: [{ value: 'todos', label: t('common.all') }].concat(
+              Query.TAX_KINDS.map(function (k) { return { value: k, label: t('taxKinds.' + k + '.short') }; })
+            ),
+          }) +
+          UI.filterSelect({
+            name: 'taxStatus',
+            label: t('taxes.guide'),
+            value: f.taxStatus,
+            options: [
+              { value: 'todos', label: t('common.all') },
+              { value: 'abertos', label: t('taxes.pending') },
+              { value: 'pagos', label: t('taxes.generated') },
+            ],
+          }),
+      });
+
+      const list =
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm">' +
+        (perClient.length === 0
+          ? UI.emptyState({ icon: 'landmark', title: t('taxes.emptyTitle'), description: t('taxes.emptyDesc') })
+          : '<ul class="divide-y divide-themed">' +
+            perClient.map(function (row) {
+              const client = Query.clientById(st.clients, row.clientId);
+              const open = expanded === row.clientId;
+              return '<li>' +
+                '<button type="button" data-expand="' + row.clientId + '" aria-expanded="' + open + '" ' +
+                'class="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-gray-50 dark:hover:bg-white/5">' +
+                icon('chevron-down', { size: 16, className: 'shrink-0 text-muted transition ' + (open ? 'rotate-180' : '') }) +
+                '<span class="min-w-0 flex-1">' +
+                '<span class="block truncate text-sm font-medium text-heading">' + esc(client ? Query.clientLabel(client) : '—') + '</span>' +
+                '<span class="mt-0.5 block text-xs text-muted">' + t('taxes.taxCount', { count: row.rows.length }) + '</span></span>' +
+                (client ? '<span class="hidden shrink-0 sm:block">' + UI.regimePill(client.regime) + '</span>' : '') +
+                '<span class="shrink-0 text-sm font-bold whitespace-nowrap text-heading">' + esc(UI.fmt(row.total)) + '</span>' +
+                '</button>' +
+                (open
+                  ? '<div class="border-t border-themed bg-gray-50/60 px-2 py-2 dark:bg-gray-900/30">' +
+                    UI.taxTable(row.rows, { canToggle: true }) +
+                    (client
+                      ? '<div class="px-4 py-3"><a href="app-cliente.html?id=' + encodeURIComponent(client.slug) + '" ' +
+                        'class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">' +
+                        t('taxes.openClient') + icon('arrow-right', { size: 14 }) + '</a></div>'
+                      : '') +
+                    '</div>'
+                  : '') +
+                '</li>';
+            }).join('') +
+            '</ul>') +
+        '</div>';
+
+      const footerHint =
+        '<p class="mt-4 text-xs text-muted">' +
+        t('taxes.footerHint', {
+          count: filtered.length,
+          value: UI.fmt(filtered.reduce(function (s, x) { return s + Query.taxAmount(x); }, 0)),
+        }) +
+        '</p>';
+
+      const el = document.getElementById('page');
+      el.innerHTML =
+        header + kpis +
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' + chartSection +
+        '<div class="min-w-0 xl:col-span-2">' + filters + list + footerHint + '</div></div>';
+
+      const chartEl = el.querySelector('[data-kind-chart]');
+      if (chartEl && byKind.length > 0) {
+        const instance = UI.chart(chartEl, {
+          type: 'bar',
+          height: 300,
+          series: [{ name: t('taxes.amount'), data: byKind.map(function (r) { return Math.round(r.amount); }) }],
+          options: {
+            chart: { type: 'bar' },
+            xaxis: { categories: byKind.map(function (r) { return t('taxKinds.' + r.kind + '.short'); }) },
+            colors: byKind.map(function (r) { return UI.TAX_COLOR[r.kind]; }),
+            plotOptions: { bar: { distributed: true, borderRadius: 6, columnWidth: '55%' } },
+            legend: { show: false },
+            yaxis: {
+              labels: {
+                formatter: function (value) {
+                  return new Intl.NumberFormat(intlLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+                },
+              },
+            },
+            tooltip: { y: { formatter: function (value) { return UI.fmt(value); } } },
+          },
+        });
+        if (instance) charts.push(instance);
+      }
+
+      el.querySelectorAll('[data-expand]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = Number(btn.getAttribute('data-expand'));
+          expanded = expanded === id ? null : id;
+          window.renderPage();
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
